@@ -629,8 +629,8 @@ function lookupAndPick(target, query, opts){
   return mbQuery(query, opts.limit).then(function(c){
     if (opts.barcode && c.length === 1) { formSheet(target, Object.assign({}, c[0], {barcode: c[0].barcode || opts.barcode})); return; }
     pickSheet(target, c, opts);
-  }).catch(function(){
-    var msg = '<p>Couldn\u2019t reach MusicBrainz. Check your signal and try again, or enter it by hand.</p>' +
+  }).catch(function(e){
+    var msg = '<p>' + (e && e.message === 'busy' ? 'MusicBrainz is busy right now. Try again in a minute, or enter it by hand.' : 'Couldn\u2019t reach MusicBrainz. Check your signal and try again, or enter it by hand.') + '</p>' +
       '<button class="btn plain block" data-act="addHand" data-target="' + target + '"' + (opts.barcode ? ' data-barcode="' + esc(opts.barcode) + '"' : '') + '>Enter by hand</button>';
     if (out) out.innerHTML = msg; else openSheet(head('No connection') + msg);
   });
@@ -728,7 +728,7 @@ function runDig(input, quiet){
   var state = {code: d, owned: owned, wanted: wanted, cands: null, err: false, loading: true};
   out.innerHTML = digHTML(state);
   if (!quiet) out.scrollIntoView && out.scrollIntoView({block:'start', behavior:'smooth'});
-  mbQuery(barcodeQuery(d)).then(function(c){ state.cands = c; }).catch(function(){ state.err = true; }).then(function(){
+  mbQuery(barcodeQuery(d)).then(function(c){ state.cands = c; }).catch(function(e){ state.err = (e && e.message === 'busy') ? 'busy' : 'net'; }).then(function(){
     if (seq !== digSeq) return;
     var keep = $('#cmpPrice') ? $('#cmpPrice').value : '';
     state.loading = false; out.innerHTML = digHTML(state); wireCompare();
@@ -757,7 +757,7 @@ function digHTML(s){
     h += '<div class="rcard"><div class="head">' + coverHTML(top, true) + '<span class="it"><b>' + esc(top.artist) + '</b><span class="t">' + esc(top.title) + '</span><small>' + esc(candLine(top)) + '</small></span></div>' +
       (s.cands.length > 1 ? '<p class="small muted">' + s.cands.length + ' releases share this barcode. You\u2019ll pick the pressing when you add it.</p>' : '') + '</div>';
   } else if (!top && !s.loading) {
-    h += '<p class="small">' + (s.err ? 'Couldn\u2019t look up the name (no signal?). The check above used only what\u2019s saved on this phone.' : 'MusicBrainz doesn\u2019t know barcode ' + esc(s.code) + ', so I can\u2019t check the name. The check above used the barcode only.') + '</p>';
+    h += '<p class="small">' + (s.err ? (s.err === 'busy' ? 'MusicBrainz is busy right now, so I couldn\u2019t look up the name. Check again in a minute.' : 'Couldn\u2019t look up the name (no signal?).') + ' The check above used only what\u2019s saved on this phone.' : 'MusicBrainz doesn\u2019t know barcode ' + esc(s.code) + ', so I can\u2019t check the name. The check above used the barcode only.') + '</p>';
   }
   if (!s.loading) {
     h += '<div class="btns">';
