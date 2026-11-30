@@ -1,0 +1,624 @@
+<!doctype html>
+<html lang="en" data-theme="velvet">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#12030a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Nightly">
+<link rel="apple-touch-icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAIAAACyr5FlAAAEq0lEQVR42u3dMWtUSxTA8fsFNI0IEYQQCCLYhEAKMdiIaKMgwkthIbamFTsbGzux1Vb8APZ+gPet3pGLebLGdc3evZkz5wf/wmw2d8ebf+6ZOTNzZrh8aQs4k8EtADlADpAD5AA5QA6QA+QAOUAOgBwgB8gBcoAcIAfIAXKAHCAHQA6QA+QAOUAOkAPkADlADpADIAfIAXKAHCAHyAFygBwgB8gBcuDS1v7N64H7QI4z+PLuUeA+kGORk+PDfz8/C+If7gY5/ufoYHc0YyS+dE/I8Z1rV698/fDkZzniy3jRnSHH1tuXd382YyRedGeqy/Hgzo1fzRiJb5GjdED59umf38kR3yoeXErL8fHNw9+ZMRJvIEdFnj/eX27GSLyNHOWSoUsCykJwKZs2LSrHl3ePVjFjpGzatKIcp8nQ1amZNh0KBpS/NWOkYHCpJcevydDVKZg2rSXH6xe3z2fGSPw4OcolQ1enVNp0qBNQVhy7/nFkWye4VJHj/at765sxEpciR7lk6OoUSZv2L8fezvYkAWUhuMRlyVErGSptWkiOcyRDpU1LyHHuZKi0aedyxIBzQwFlIbh0PLLtVo41k6HSpt3KsbDVYNP0upVh6DKgTD52rZk27VCOCZOhxdOmvcnx9P6t+c0YiY8mR6OdjJPjw49vHs4cUBaCSzQgmtFNFyS3HHs72zFYuEAhlogSDcueYh/y9jrP3MbYGtHIvH3VIWnHosGnxZKnSNLuSD45Ujww+tiZPeQKJTNkxOXa88mR3YyMfqSR40JSW8XTZTnk2OiyjPnJshAkgRwzLMuYnxQLQRLI8ccqGhlJUfmjdTlmnnw30Z9Jji4fG1keHk3Lsbez3asZI41PvjQtx+SbkVqj8c1Rg5gisqSUo28zRsghvZEy4TEYxBrQ5pOj+95o+33SduXobD4l4zwLOciRUI5JSni1T8tFxnRIdUgTynHt6pUKcrS8MKzpJNi5C8pmIf6DkmC1Fpp3syS9aTm675M2XvK29fUcHUeWxmNKAjk6zna0v8y4dTnmr8Si3kumBcZdTrKkqIGcY99KZ6t+shw6mUOOnoJLogJiabZDrn6eY+NmJKprm2mXfXY/0p1Cmqw+R14/Mp5Pm694y97Odrr+aTQ4Y32wrDXBYiiY4hESjcx7ck/iaoLR5z85PmxWkWhYNC91ZeMe6pA+uHPj7cu7yy35+uHJ6xe31+myjJ2GuMjy6Z54WzSmj0Mku6pgHHH96GA3HuPxJzvy9P6teOX0z3fNad7TX3lcMC4bFz/9oPjQeKWzs71qHTq85gKRjBUByTHfusNSJ5YXkmOSmvn9Vb8nx3cmqUdY58Thy6WOK6+wXpwcFxZTqkUWZ9mLLLXlmHx/VJHIUkKOyRca5p0uIccik1fUr3CQfQk5NlSvsrNMeVE5NrR4vUJkGcQUkaWoHButgdx9ZBnEFJGlqBz7N68fHexuiHQLhskBcoAcIAfIAXKAHCAHyAGQA+QAOUAOkAPkADlADpAD5ADIAXKAHCAHyAFygBwgB8gBcoAcbgHIAXKAHCAHyAFygBwgB8gBcgDkADlADpAD5AA5QA6QA+QAOYAf/Ac9XRiOOH8hZAAAAABJRU5ErkJggg==">
+<link rel="icon" type="image/png" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAIAAACyr5FlAAAEq0lEQVR42u3dMWtUSxTA8fsFNI0IEYQQCCLYhEAKMdiIaKMgwkthIbamFTsbGzux1Vb8APZ+gPet3pGLebLGdc3evZkz5wf/wmw2d8ebf+6ZOTNzZrh8aQs4k8EtADlADpAD5AA5QA6QA+QAOUAOgBwgB8gBcoAcIAfIAXKAHCAHQA6QA+QAOUAOkAPkADlADpADIAfIAXKAHCAHyAFygBwgB8gBcuDS1v7N64H7QI4z+PLuUeA+kGORk+PDfz8/C+If7gY5/ufoYHc0YyS+dE/I8Z1rV698/fDkZzniy3jRnSHH1tuXd382YyRedGeqy/Hgzo1fzRiJb5GjdED59umf38kR3yoeXErL8fHNw9+ZMRJvIEdFnj/eX27GSLyNHOWSoUsCykJwKZs2LSrHl3ePVjFjpGzatKIcp8nQ1amZNh0KBpS/NWOkYHCpJcevydDVKZg2rSXH6xe3z2fGSPw4OcolQ1enVNp0qBNQVhy7/nFkWye4VJHj/at765sxEpciR7lk6OoUSZv2L8fezvYkAWUhuMRlyVErGSptWkiOcyRDpU1LyHHuZKi0aedyxIBzQwFlIbh0PLLtVo41k6HSpt3KsbDVYNP0upVh6DKgTD52rZk27VCOCZOhxdOmvcnx9P6t+c0YiY8mR6OdjJPjw49vHs4cUBaCSzQgmtFNFyS3HHs72zFYuEAhlogSDcueYh/y9jrP3MbYGtHIvH3VIWnHosGnxZKnSNLuSD45Ujww+tiZPeQKJTNkxOXa88mR3YyMfqSR40JSW8XTZTnk2OiyjPnJshAkgRwzLMuYnxQLQRLI8ccqGhlJUfmjdTlmnnw30Z9Jji4fG1keHk3Lsbez3asZI41PvjQtx+SbkVqj8c1Rg5gisqSUo28zRsghvZEy4TEYxBrQ5pOj+95o+33SduXobD4l4zwLOciRUI5JSni1T8tFxnRIdUgTynHt6pUKcrS8MKzpJNi5C8pmIf6DkmC1Fpp3syS9aTm675M2XvK29fUcHUeWxmNKAjk6zna0v8y4dTnmr8Si3kumBcZdTrKkqIGcY99KZ6t+shw6mUOOnoJLogJiabZDrn6eY+NmJKprm2mXfXY/0p1Cmqw+R14/Mp5Pm694y97Odrr+aTQ4Y32wrDXBYiiY4hESjcx7ck/iaoLR5z85PmxWkWhYNC91ZeMe6pA+uHPj7cu7yy35+uHJ6xe31+myjJ2GuMjy6Z54WzSmj0Mku6pgHHH96GA3HuPxJzvy9P6teOX0z3fNad7TX3lcMC4bFz/9oPjQeKWzs71qHTq85gKRjBUByTHfusNSJ5YXkmOSmvn9Vb8nx3cmqUdY58Thy6WOK6+wXpwcFxZTqkUWZ9mLLLXlmHx/VJHIUkKOyRca5p0uIccik1fUr3CQfQk5NlSvsrNMeVE5NrR4vUJkGcQUkaWoHButgdx9ZBnEFJGlqBz7N68fHexuiHQLhskBcoAcIAfIAXKAHCAHyAGQA+QAOUAOkAPkADlADpAD5ADIAXKAHCAHyAFygBwgB8gBcoAcbgHIAXKAHCAHyAFygBwgB8gBcgDkADlADpAD5AA5QA6QA+QAOYAf/Ac9XRiOOH8hZAAAAABJRU5ErkJggg==">
+<title>Nightly Rotation (velvet preview)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&display=swap">
+<style>
+:root{--bg:#0e0d0f;--bg-img:none;--panel:#18161a;--panel2:#221f25;--line:#2f2b33;--text:#ece6dc;--muted:#9a9189;--accent:#c9a45c;--ok:#86b27f;
+--page-text:var(--text);--page-muted:var(--muted);--primary-bg:var(--accent);--primary-text:#16120b;--primary-line:var(--accent);
+--danger:#e7a3a7;--danger-line:#5a2a2e;--hero-bg:linear-gradient(180deg,#1e1a14,#151316);--hero-line:#4a3c22;--now-line:#5a4826;
+--nav-bg:rgba(18,16,19,.94);--nav-text:var(--muted);--nav-on:var(--accent);--nav-line:var(--line);--input-bg:var(--bg);
+--font-body:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;--font-display:Georgia,"Times New Roman",serif;--font-label:var(--font-body);
+--display-weight:normal;--radius:14px;--radius-sm:10px;--card-shadow:none;--body-size:16px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{background:var(--bg)}
+body{margin:0;min-height:100vh;background:var(--bg-img),var(--bg);background-color:var(--bg);color:var(--text);font:var(--body-size)/1.45 var(--font-body)}
+body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+header{padding:calc(16px + env(safe-area-inset-top)) 16px 4px;max-width:560px;margin:0 auto;color:var(--page-text)}
+h1{font-family:var(--font-display);font-weight:var(--display-weight);letter-spacing:.03em;margin:0;font-size:26px}
+h2{font-family:var(--font-display);font-weight:var(--display-weight);font-size:21px;margin:0 0 6px}
+.sub{color:var(--page-muted);font-size:14px}
+main{padding:4px 16px 24px;max-width:560px;margin:0 auto}
+#view>.hint,#view>.group{color:var(--page-muted)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin:12px 0;box-shadow:var(--card-shadow)}
+.hero{border-color:var(--hero-line);background:var(--hero-bg)}
+.eyebrow{font-family:var(--font-label);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}
+.eyebrow.done{color:var(--ok)}
+.big{font-family:var(--font-display);font-weight:var(--display-weight);font-size:28px;line-height:1.2;margin:6px 0 2px}
+.mid{font-family:var(--font-display);font-weight:var(--display-weight);font-size:21px;line-height:1.25;margin:4px 0 2px}
+.method{color:var(--muted)}
+.focus{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+button{font:inherit;font-size:15px;color:var(--text);background:var(--panel2);border:1px solid var(--line);border-radius:var(--radius-sm);padding:11px 14px;cursor:pointer}
+button:active{opacity:.75}
+button.primary{background:var(--primary-bg);color:var(--primary-text);border-color:var(--primary-line);font-weight:600}
+button.danger{color:var(--danger);border-color:var(--danger-line);background:none}
+button.small{padding:6px 10px;font-size:14px}
+button.grow{flex:1}
+.stats{display:flex;gap:8px;margin-top:12px}
+.stat{flex:1;background:var(--panel);border:1px solid var(--line);border-radius:calc(var(--radius) - 2px);padding:10px 6px;text-align:center;box-shadow:var(--card-shadow)}
+.stat b{display:block;font-size:22px;font-family:var(--font-display);font-weight:var(--display-weight)}
+.stat span{font-size:12px;color:var(--muted)}
+.bar{height:6px;background:var(--panel2);border-radius:3px;overflow:hidden;margin-top:10px}
+.bar i{display:block;height:100%;background:var(--accent)}
+.seg{display:flex;background:var(--panel);border:1px solid var(--line);border-radius:calc(var(--radius) - 2px);padding:3px;gap:3px;margin-top:8px;box-shadow:var(--card-shadow)}
+.seg button{flex:1;border:none;background:none;padding:8px 4px;font-size:14px;color:var(--muted)}
+.seg button.on{background:var(--panel2);color:var(--text)}
+ul.list{list-style:none;margin:12px 0;padding:0}
+ul.list>li.empty{color:var(--page-muted)}
+.card ul.list>li.empty{color:var(--muted)}
+.item{display:flex;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--line);border-radius:calc(var(--radius) - 2px);padding:10px 10px 10px 12px;margin-bottom:8px;box-shadow:var(--card-shadow)}
+.item.now{border-color:var(--now-line)}
+.item .body{flex:1;min-width:0;cursor:pointer}
+.item .name{font-weight:600}
+.item .meta{font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.num{font-family:var(--font-display);color:var(--accent);min-width:22px;text-align:center}
+.arrows{display:flex;flex-direction:column;gap:4px}
+.arrows button{padding:3px 9px;font-size:12px;line-height:1.2}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--nav-bg);border-top:1px solid var(--nav-line);padding-bottom:env(safe-area-inset-bottom);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);z-index:5}
+nav button{flex:1;border:none;background:none;border-radius:0;padding:12px 4px 14px;font-size:13px;color:var(--nav-text);font-family:var(--font-label)}
+nav button.on{color:var(--nav-on)}
+nav .ico{display:block;font-size:18px;line-height:1.1;margin-bottom:2px}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.65);display:none;align-items:flex-end;justify-content:center;z-index:10}
+.modal.open{display:flex}
+.sheet{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:18px 18px 0 0;width:100%;max-width:560px;max-height:88vh;overflow:auto;padding:18px 16px calc(18px + env(safe-area-inset-bottom))}
+label{display:block;font-size:13px;color:var(--muted);margin:12px 0 4px}
+input,textarea,select{width:100%;font:inherit;color:var(--text);background:var(--input-bg);border:1px solid var(--line);border-radius:var(--radius-sm);padding:10px}
+textarea{min-height:72px;resize:vertical}
+.empty{color:var(--muted);text-align:center;padding:18px 8px}
+.pill{display:inline-block;font-family:var(--font-body);font-size:12px;padding:1px 8px;border:1px solid var(--line);border-radius:999px;color:var(--muted);margin-left:6px;font-weight:normal;vertical-align:2px}
+.pill.gold{border-color:var(--now-line);color:var(--accent)}
+.hint{font-size:13px;color:var(--muted)}
+.group{font-family:var(--font-label);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:16px 0 6px}
+.toast{position:fixed;left:50%;bottom:calc(86px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:8px 14px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:20}
+.toast.show{opacity:1}
+.over{color:var(--danger)}
+.loc{font-size:12px;color:var(--accent);margin-top:1px}
+.item.lib{padding:8px 12px;margin-bottom:6px;background:var(--panel2);box-shadow:none}
+.item.lib .name{font-weight:500;font-size:15px}
+.card .list{margin:8px 0}
+.hint.more{margin:-2px 0 6px}
+a.btnlink{display:inline-block;color:var(--text);background:var(--panel2);border:1px solid var(--line);border-radius:var(--radius-sm);padding:11px 14px;text-decoration:none}
+/* Velvet Curtain */
+:root{--bg:#12030a;
+--bg-img:radial-gradient(ellipse 90% 45% at 50% -5%,rgba(255,214,180,.20),transparent 70%),repeating-linear-gradient(90deg,rgba(0,0,0,.28) 0 7px,rgba(255,255,255,.025) 7px 15px,rgba(0,0,0,.18) 15px 24px),linear-gradient(180deg,#3d0b16 0,#1b040c 55%,#12030a 100%);
+--panel:rgba(36,7,15,.94);--panel2:#3a111c;--line:rgba(240,200,170,.20);--text:#f5e8d6;--muted:#c9a99b;--accent:#eab08a;--ok:#9fc79a;
+--primary-bg:linear-gradient(180deg,#b81f34,#8c1222);--primary-text:#fff3e4;--primary-line:#e0596b;
+--danger:#ffb3a8;--danger-line:#6e2430;--hero-bg:radial-gradient(ellipse 80% 70% at 50% 0,rgba(255,220,185,.17),transparent 70%),#26070f;--hero-line:rgba(234,176,138,.55);--now-line:rgba(234,176,138,.6);
+--nav-bg:rgba(20,3,9,.95);--nav-text:#a98a80;--nav-on:#ffd7b5;--input-bg:#1a0409;
+--font-body:"EB Garamond",Garamond,Georgia,serif;--font-display:"Cinzel",Georgia,serif;--font-label:"Cinzel",Georgia,serif;--display-weight:500;
+--radius:6px;--radius-sm:6px;--body-size:17px;--card-shadow:0 10px 24px rgba(0,0,0,.45)}
+header{text-align:center;padding-top:calc(22px + env(safe-area-inset-top))}
+h1{text-transform:uppercase;letter-spacing:.16em;font-size:24px;color:#ffe9d2;text-shadow:0 0 18px rgba(255,190,140,.35)}
+h1::before,h1::after{content:"\2666";font-size:11px;color:var(--accent);vertical-align:5px;margin:0 10px}
+.sub{font-style:italic;font-size:15px}
+.hero{box-shadow:0 0 0 3px #26070f,0 0 0 4px rgba(234,176,138,.35),0 14px 30px rgba(0,0,0,.5);margin:16px 4px;text-align:center}
+.hero .row{justify-content:center}
+.big{text-transform:uppercase;letter-spacing:.06em;font-size:25px}
+.eyebrow{letter-spacing:.22em;font-size:11px}
+.item .name{font-weight:500;font-size:18px}
+button{font-family:"Cinzel",Georgia,serif;font-size:13px;letter-spacing:.08em}
+button.primary{text-shadow:0 1px 0 rgba(0,0,0,.3)}
+.seg button{font-size:12px}
+nav button{font-size:11px;letter-spacing:.12em;text-transform:uppercase}
+.stat b{color:#ffe0c2}
+input,textarea,select{font-family:var(--font-body)}
+</style>
+</head>
+<body>
+<header><h1>Nightly Rotation</h1><div class="sub" id="today"></div></header>
+<main id="view"></main>
+<nav id="nav">
+  <button data-act="tab" data-tab="tonight"><span class="ico">&#9824;</span>Tonight</button>
+  <button data-act="tab" data-tab="rep"><span class="ico">&#9776;</span>Repertoire</button>
+  <button data-act="tab" data-tab="sets"><span class="ico">&#9733;</span>Sets</button>
+  <button data-act="tab" data-tab="more"><span class="ico">&#8943;</span>More</button>
+</nav>
+<div class="modal" id="modal"><div class="sheet" id="sheet"></div></div>
+<div class="toast" id="toast"></div>
+<script>
+(function(){
+'use strict';
+var KEY='nightly-rotation-preview-velvet', GOAL=30;
+var TYPES=['Close-up','Stand-up','Walk-around','Parlor','Other'];
+var STATUS={rotation:'Rotation',learn:'To learn',mastered:'Mastered'};
+function uid(){return Math.random().toString(36).slice(2,10)}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+
+var SEED=[
+ ['Out of This World','Derren Brown (setup)','Get the setup in unnoticed. Alternate nights with and without the mistake-prediction kicker.','','rotation','out of this world','Derren Brown'],
+ ['Triumph','Jared Kopf (small setup)','Load the small setup without notice, then make the shuffle look careless.','','rotation','triumph','Jared Kopf'],
+ ['Wild Card','Your routine, as is','One full run at performance pace with no stopping.','','rotation','wild card',''],
+ ['Spelling effect','Stay Frosty (setup)','One full run. Keep the spell even and the patter tight.','','rotation','spelling',''],
+ ['Out of This World','Eugene Burger (impromptu)','Work from a shuffled deck so nothing looks set.','','rotation','out of this world','Eugene Burger'],
+ ['Triumph','Jason England (Zarrow or push-through)','Try both shuffles and keep whichever reads more like a real shuffle.','','rotation','triumph','Jason England'],
+ ['Wild Card rework','Samelson masterclass, Science Friction','Finish the Samelson masterclass, then work your Wild Card using Science Friction.','Drop this slot once the new routine is settled.','rotation','wild card','Peter Samelson, Helder Guimarães'],
+ ['Spelling effect','Eugene Burger (impromptu)','One full run with a shuffled deck. Keep the spell even.','','rotation','spelling','Eugene Burger'],
+ ['Truth in Advertising','John Guastaferro','','','learn','truth in advertising','John Guastaferro'],
+ ['No Half Measures','','','Needs a King of Clubs force deck.','learn','no half measures',''],
+ ['Ace assembly','John Guastaferro','','','learn','ace assembly','John Guastaferro'],
+ ['Ace assembly','David Regal','','','learn','ace assembly','David Regal'],
+ ['Ace assembly','Luke Jermay','','','learn','ace assembly','Luke Jermay'],
+ ['Ace effect','Caleb Wiles (lecture notes)','','','learn','ace','Caleb Wiles'],
+ ['Four Nightmares','Tenyo','','','learn','four nightmares','Tenyo']
+];
+
+function seed(){
+  var effects=SEED.map(function(a){return {id:uid(),name:a[0],method:a[1],focus:a[2],notes:a[3],minutes:5,status:a[4],last:null,count:0,libTopic:a[5],libPeople:a[6]}});
+  var sets=[['Close-up set','Close-up'],['Stand-up set','Stand-up'],['Walk-around set','Walk-around']].map(function(a){return {id:uid(),name:a[0],type:a[1],items:[],notes:'',target:''}});
+  return {v:1,effects:effects,rotation:effects.filter(function(e){return e.status==='rotation'}).map(function(e){return e.id}),next:0,log:[],pick:null,sets:sets};
+}
+function load(){try{var s=localStorage.getItem(KEY);if(s){var o=JSON.parse(s);if(valid(o))return o}}catch(e){}return null}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function valid(o){return o&&Array.isArray(o.effects)&&Array.isArray(o.rotation)&&Array.isArray(o.sets)&&Array.isArray(o.log)}
+
+var S=load()||seed();
+var ui={tab:'tonight',seg:'rotation',setId:null};
+migrate();normalize();save();
+
+function migrate(){
+  S.effects.forEach(function(e){
+    if(e.libTopic!==undefined)return;
+    for(var i=0;i<SEED.length;i++)if(SEED[i][0]===e.name&&SEED[i][1]===e.method){e.libTopic=SEED[i][5];e.libPeople=SEED[i][6];return}
+  });
+  S.v=2;
+}
+
+/* ---------- magic library ---------- */
+var LIB_URLS=['../../../Magic-Library/library.json','https://raw.githubusercontent.com/bkengelmann/Magic-Library/main/library.json'];
+var LKEY='nightly-library-cache';
+var LF={id:0,title:1,creator:2,source:3,format:4,sub:5,topics:6,notes:7,inf:8,status:9,dom:10,copies:11,set:12};
+var LSYN=[
+ ["acaan","any card at any number","card at any number","caan"],
+ ["ootw","out of this world"],
+ ["memorized deck","memorised deck","memdeck","mem deck","mnemonica","aronson stack","tamariz stack","stacked deck"],
+ ["torn and restored","t&r","tnr","torn & restored"],
+ ["double lift","dl","double turnover"],
+ ["cups and balls","chop cup","cups & balls"],
+ ["strolling","restaurant","walk-around","walkaround","table hopping"],
+ ["kids","children","family show"],
+ ["mentalism","mind reading","mindreading"],
+ ["coins across","three fly","coins through"],
+ ["gypsy thread","torn and restored thread","hindu thread"],
+ ["false shuffle","zarrow","false cut"],
+ ["cull","culling","spread cull"],
+ ["pass","shift","classic pass"],
+ ["book test","booktest"],
+ ["metal bending","spoon bending","fork bending"],
+ ["bizarre","dark magic","seance"],
+ ["gambling","cheating","false deal","second deal","bottom deal"],
+ ["ace assembly","ace assemblies","four ace assembly","assembly"]
+];
+var LIB=null,libInfo={state:'loading',count:0,when:null};
+function fold(s){s=String(s||'').toLowerCase();return s.normalize?s.normalize('NFD').replace(/[\u0300-\u036f]/g,''):s}
+function rxq(s){return s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')}
+function prepLib(arr){
+  arr=arr.filter(function(it){return Array.isArray(it)&&it[LF.status]==='ok'});
+  arr.forEach(function(it){it.T=fold(it[LF.title]);it.C=fold(it[LF.creator]);it.P=fold(it[LF.topics]);it.I=fold(it[LF.inf]);it.N=fold(it[LF.notes]+' '+it[LF.sub])});
+  return arr;
+}
+function loadLib(force){
+  if(!force&&!LIB){try{var c=localStorage.getItem(LKEY);if(c){var o=JSON.parse(c);LIB=prepLib(o.data);libInfo={state:'ready',count:LIB.length,when:o.when}}}catch(e){}}
+  if(typeof fetch!=='function'){if(!LIB)libInfo.state='error';return}
+  libInfo.state=LIB?'ready':'loading';
+  var i=0;
+  (function next(){
+    if(i>=LIB_URLS.length){if(!LIB)libInfo.state='error';if(force)toast('Couldn\'t reach your library');render();return}
+    var u=LIB_URLS[i++];
+    fetch(u,{cache:'no-cache'}).then(function(r){if(!r.ok)throw new Error(r.status);return r.json()}).then(function(data){
+      if(!Array.isArray(data)||!data.length)throw new Error('empty');
+      LIB=prepLib(data);var when=new Date().toISOString();
+      libInfo={state:'ready',count:LIB.length,when:when};
+      try{localStorage.setItem(LKEY,JSON.stringify({when:when,data:data}))}catch(e){}
+      if(force)toast('Library updated');
+      render();refreshSheetLib();
+    }).catch(next);
+  })();
+}
+function lparse(q){
+  var s=' '+fold(q).replace(/\s+/g,' ').trim()+' ',groups=[],phr=[];
+  s=s.replace(/"([^"]+)"/g,function(_,p){groups.push([p.trim()]);return ' '});
+  LSYN.forEach(function(g){g.forEach(function(p){phr.push([p,g])})});
+  phr.sort(function(a,b){return b[0].length-a[0].length});
+  phr.forEach(function(pg){var re=new RegExp('(^|[^a-z0-9])'+rxq(pg[0])+'(?![a-z0-9])');if(re.test(s)){s=s.replace(re,' ');groups.push(pg[1])}});
+  s.split(/[\s,]+/).forEach(function(t){if(t.length>1&&['the','and','for','with','of','to','in','on','at','by','an','a'].indexOf(t)<0)groups.push([t])});
+  return groups.map(function(g){return {re:new RegExp('(^|[^a-z0-9])('+g.map(rxq).join('|')+')')}});
+}
+function lscore(it,groups,phrase){
+  var total=0;
+  for(var i=0;i<groups.length;i++){
+    var re=groups[i].re,b=0;
+    if(re.test(it.T))b=re.test(it.P)?7:6;else if(re.test(it.P))b=5;else if(re.test(it.C))b=4;else if(re.test(it.I))b=2;else if(re.test(it.N))b=1;
+    if(!b)return 0;
+    total+=b;
+  }
+  if(phrase&&groups.length>1){if(it.T.indexOf(phrase)>=0)total+=3;if(it.P.indexOf(phrase)>=0)total+=3}
+  return total;
+}
+function topicOf(e){return String(e.libTopic||e.name||'').trim()}
+function peopleOf(e){
+  var s=e.libPeople!==undefined?e.libPeople:String(e.method||'').replace(/\([^)]*\)/g,'');
+  return String(s||'').split(/,|;|\/|\band\b|&/).map(function(x){return x.trim()}).filter(function(x){return fold(x).length>2});
+}
+function groupKey(it){
+  if(it[LF.set])return 's|'+it[LF.source]+'|'+it[LF.sub]+'|'+fold(it[LF.set]);
+  return 't|'+it.T.replace(/\s*(\(\d+\)|[-:]?\s*(disc|vol\.?|volume|part)\s*\d+)\s*$/,'');
+}
+function collect(scoreFn,exclude){
+  var list=[],idx={};
+  LIB.forEach(function(it){
+    var s=scoreFn(it);if(!s)return;
+    var k=groupKey(it);if(exclude&&exclude[k])return;
+    if(idx[k]){idx[k].n++;if(s>idx[k].s)idx[k].s=s;return}
+    var x={it:it,s:s,n:1};idx[k]=x;list.push(x);
+  });
+  list.sort(function(a,b){return b.s-a.s||a.it.T.localeCompare(b.it.T,undefined,{numeric:true})});
+  return {list:list,idx:idx};
+}
+function libFind(e){
+  if(!LIB)return null;
+  var topic=topicOf(e),groups=topic?lparse(topic):[],phrase=fold(topic).trim();
+  var ppl=peopleOf(e).map(function(p){return {name:p,re:new RegExp('(^|[^a-z0-9])'+rxq(fold(p))+'(?![a-z0-9])')}});
+  var tr=groups.length?collect(function(it){
+    var s=lscore(it,groups,phrase);if(!s)return 0;
+    for(var j=0;j<ppl.length;j++)if(ppl[j].re.test(it.C)||ppl[j].re.test(it.T)||ppl[j].re.test(it.P))return s+8;
+    return s;
+  }):{list:[],idx:{}};
+  var people=ppl.map(function(pp){return {name:pp.name,list:collect(function(it){return pp.re.test(it.C)?1:0},tr.idx).list}});
+  var total=tr.list.length;people.forEach(function(p){total+=p.list.length});
+  return {topic:topic,list:tr.list,people:people,total:total};
+}
+function shortFmt(f){return String(f||'').replace('Video - ','').replace(' Effect/Tutorial','').replace(' / Physical','').replace(' / Publication','').replace(' / Misc','')}
+function locText(it){
+  if(it[LF.source]==='Physical')return (it[LF.sub]||'Physical').replace(' - ',' · ');
+  if(it[LF.source]==='Local Files')return 'F:\\Magic\\'+(it[LF.sub]||'');
+  return it[LF.source]+' account';
+}
+function libItem(x){
+  var it=x.it;
+  return '<li class="item lib"><div class="body"><div class="name">'+esc(it[LF.title])+(x.n>1?'<span class="pill">'+x.n+' parts</span>':'')+'</div>'+
+    '<div class="meta">'+esc([it[LF.creator],shortFmt(it[LF.format])].filter(Boolean).join(' · '))+'</div><div class="loc">'+esc(locText(it))+'</div></div></li>';
+}
+function libBlock(e,limit){
+  if(!LIB)return '<div class="hint">'+(libInfo.state==='loading'?'Loading your Magic Library...':'Couldn\'t load your Magic Library. Try Refresh library under More.')+'</div>';
+  var r=libFind(e);
+  if(!r.total)return '<div class="hint">Nothing in your library matches '+esc(r.topic?'"'+r.topic+'"':'this effect')+' yet. Change the library topic or people when you edit the effect.</div>';
+  var h='';
+  function part(title,list){
+    if(!list.length)return;
+    h+='<div class="group">'+esc(title)+'</div><ul class="list">'+list.slice(0,limit).map(libItem).join('')+'</ul>';
+    if(list.length>limit)h+='<div class="hint more">and '+(list.length-limit)+' more</div>';
+  }
+  part('On '+r.topic,r.list);
+  r.people.forEach(function(p){part('More by '+p.name,p.list)});
+  return h;
+}
+function libPreview(e){
+  if(!LIB)return libBlock(e,3);
+  var r=libFind(e);
+  if(!r.total)return libBlock(e,3);
+  var top=r.list.slice(0,3);
+  r.people.forEach(function(p){if(top.length<3)top=top.concat(p.list.slice(0,3-top.length))});
+  return '<ul class="list">'+top.map(libItem).join('')+'</ul>'+(r.total>top.length?'<button class="small" data-act="libopen" data-id="'+e.id+'">See all '+r.total+'</button>':'');
+}
+function libCount(e){var r=LIB?libFind(e):null;return r?r.total:0}
+
+function byId(id){for(var i=0;i<S.effects.length;i++)if(S.effects[i].id===id)return S.effects[i];return null}
+function setById(id){for(var i=0;i<S.sets.length;i++)if(S.sets[i].id===id)return S.sets[i];return null}
+function rot(){return S.rotation.map(byId).filter(Boolean)}
+function normalize(){
+  S.rotation=S.rotation.filter(function(id,i,a){var e=byId(id);return e&&e.status==='rotation'&&a.indexOf(id)===i});
+  S.effects.forEach(function(e){if(e.status==='rotation'&&S.rotation.indexOf(e.id)<0)S.rotation.push(e.id)});
+  var n=S.rotation.length;S.next=n?((S.next%n)+n)%n:0;
+  S.sets.forEach(function(st){st.items=st.items.filter(function(id){return byId(id)})});
+}
+function removeFromRotation(id){var i=S.rotation.indexOf(id);if(i<0)return;S.rotation.splice(i,1);if(i<S.next)S.next--;normalize()}
+
+function pad(n){return (n<10?'0':'')+n}
+function dayKey(off){var d=new Date(Date.now()-4*3600e3+(off||0)*864e5);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
+function fmt(k){if(!k)return '';var p=k.split('-');var d=new Date(+p[0],+p[1]-1,+p[2]);return d.toLocaleDateString(undefined,{month:'short',day:'numeric'})}
+function ago(k){if(!k)return 'not practiced yet';if(k===dayKey())return 'practiced tonight';if(k===dayKey(-1))return 'last practiced last night';return 'last practiced '+fmt(k)}
+function todayLog(){var t=dayKey();for(var i=S.log.length-1;i>=0;i--)if(S.log[i].date===t)return S.log[i];return null}
+function picked(){return S.pick&&S.pick.date===dayKey()&&byId(S.pick.id)?byId(S.pick.id):null}
+function tonight(){return picked()||rot()[S.next]||null}
+function streak(){var set={};S.log.forEach(function(l){set[l.date]=1});var start=set[dayKey()]?0:-1,n=0;while(set[dayKey(start-n)])n++;return n}
+function last7(){var set={};S.log.forEach(function(l){set[l.date]=1});var n=0;for(var i=0;i<7;i++)if(set[dayKey(-i)])n++;return n}
+function mins(e){var m=parseFloat(e&&e.minutes);return isFinite(m)&&m>0?m:0}
+
+function toast(t){var el=document.getElementById('toast');el.textContent=t;el.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(function(){el.classList.remove('show')},1600)}
+function openModal(h){document.getElementById('sheet').innerHTML=h;document.getElementById('modal').classList.add('open')}
+function closeModal(){document.getElementById('modal').classList.remove('open');document.getElementById('sheet').innerHTML=''}
+
+/* ---------- views ---------- */
+function vTonight(){
+  var r=rot(),n=r.length,h='';
+  if(!n)return '<div class="card empty">Your rotation is empty. Add effects under Repertoire.</div>'+vStats(n);
+  var done=todayLog();
+  if(done){
+    var e=byId(done.id),nx=r[S.next];
+    h+='<div class="card hero"><div class="eyebrow done">Done tonight</div><div class="big">'+esc(e?e.name:'Removed effect')+'</div><div class="method">'+esc(e?e.method:'')+'</div><div class="row"><button data-act="undo">Undo</button></div></div>';
+    if(nx)h+='<div class="card"><div class="eyebrow">Tomorrow</div><div class="mid">'+esc(nx.name)+'</div><div class="method">'+esc(nx.method)+'</div></div>';
+  }else{
+    var p=picked(),t=p||r[S.next];
+    h+='<div class="card hero"><div class="eyebrow">'+(p?'Your pick tonight':'Tonight &middot; night '+(S.next+1)+' of '+n)+'</div>'+
+      '<div class="big">'+esc(t.name)+'</div><div class="method">'+esc(t.method)+'</div>'+
+      (t.focus?'<div class="focus"><div class="eyebrow">Focus</div>'+esc(t.focus)+'</div>':'')+
+      (t.notes?'<div class="hint" style="margin-top:8px">'+esc(t.notes)+'</div>':'')+
+      '<div class="hint" style="margin-top:10px">'+esc(ago(t.last).replace(/^./,function(c){return c.toUpperCase()}))+'</div>'+
+      '<div class="row"><button class="primary grow" data-act="done">Practiced</button><button data-act="skip">'+(p?'Back to rotation':'Skip')+'</button><button data-act="pickopen">Pick another</button></div></div>';
+    h+='<div class="card"><div class="eyebrow">From your library</div>'+libPreview(t)+'</div>';
+    if(n>1){
+      h+='<div class="group">Coming up</div><ul class="list">';
+      for(var i=1;i<=Math.min(3,n-1);i++){var u=r[(S.next+i)%n];h+='<li class="item"><span class="num">'+((S.next+i)%n+1)+'</span><div class="body"><div class="name">'+esc(u.name)+'</div><div class="meta">'+esc(u.method)+'</div></div></li>'}
+      h+='</ul>';
+    }
+  }
+  return h+vStats(n);
+}
+function vStats(n){
+  return '<div class="stats"><div class="stat"><b>'+streak()+'</b><span>night streak</span></div><div class="stat"><b>'+last7()+'/7</b><span>this week</span></div><div class="stat"><b>'+n+'/'+GOAL+'</b><span>in rotation</span></div></div>'+
+    '<div class="bar"><i style="width:'+Math.min(100,n/GOAL*100)+'%"></i></div><div class="hint" style="margin-top:6px">At '+GOAL+' effects the rotation runs a month.</div>';
+}
+function vRep(){
+  var counts={rotation:S.rotation.length,learn:0,mastered:0};
+  S.effects.forEach(function(e){if(e.status!=='rotation')counts[e.status]++});
+  var h='<div class="seg">';
+  ['rotation','learn','mastered'].forEach(function(k){h+='<button data-act="seg" data-seg="'+k+'" class="'+(ui.seg===k?'on':'')+'">'+STATUS[k]+' ('+counts[k]+')</button>'});
+  h+='</div>';
+  if(ui.seg==='rotation'){
+    var r=rot();
+    h+='<div class="hint" style="margin-top:10px">This order is your nightly order. Tap an effect to edit it.</div><ul class="list">';
+    if(!r.length)h+='<li class="empty">No effects in the rotation yet.</li>';
+    r.forEach(function(e,i){
+      h+='<li class="item'+(i===S.next?' now':'')+'"><span class="num">'+(i+1)+'</span><div class="body" data-act="edit" data-id="'+e.id+'"><div class="name">'+esc(e.name)+(i===S.next&&!todayLog()?'<span class="pill gold">tonight</span>':'')+(i===S.next&&todayLog()?'<span class="pill gold">next</span>':'')+'</div><div class="meta">'+esc(e.method)+(e.method?' &middot; ':'')+esc(ago(e.last))+'</div></div>'+
+        '<div class="arrows"><button data-act="up" data-id="'+e.id+'" aria-label="Move up">&#9650;</button><button data-act="down" data-id="'+e.id+'" aria-label="Move down">&#9660;</button></div></li>';
+    });
+    h+='</ul>';
+  }else{
+    var list=S.effects.filter(function(e){return e.status===ui.seg});
+    h+='<ul class="list">';
+    if(!list.length)h+='<li class="empty">'+(ui.seg==='learn'?'Nothing on the learn list.':'Effects you can do cold go here. They leave the nightly rotation but stay in your act builder.')+'</li>';
+    list.forEach(function(e){
+      var lc=libCount(e);
+      h+='<li class="item"><div class="body" data-act="edit" data-id="'+e.id+'"><div class="name">'+esc(e.name)+'</div><div class="meta">'+esc([e.method,e.notes].filter(Boolean).join(' · '))+'</div>'+(lc?'<div class="loc">'+lc+' in your library</div>':'')+'</div><button class="small" data-act="torot" data-id="'+e.id+'">+ Rotation</button></li>';
+    });
+    h+='</ul>';
+  }
+  h+='<div class="row"><button class="primary grow" data-act="add">Add effect</button></div>';
+  return h;
+}
+function setMins(st){return st.items.reduce(function(a,id){return a+mins(byId(id))},0)}
+function vSets(){
+  var h='';
+  if(ui.setId){
+    var st=setById(ui.setId);
+    if(!st){ui.setId=null;return vSets()}
+    var total=setMins(st),target=parseFloat(st.target);
+    h+='<div class="row" style="margin-top:4px"><button class="small" data-act="setback">&#8249; All sets</button></div>';
+    h+='<div class="card"><h2>'+esc(st.name)+'<span class="pill">'+esc(st.type)+'</span></h2><div class="hint">'+st.items.length+' effect'+(st.items.length===1?'':'s')+' &middot; <span class="'+(target&&total>target?'over':'')+'">'+total+' min</span>'+(target?' of '+target+' min target':'')+'</div></div>';
+    h+='<ul class="list">';
+    if(!st.items.length)h+='<li class="empty">No effects yet. Add your opener first and your closer last.</li>';
+    st.items.forEach(function(id,i){
+      var e=byId(id);
+      var tag=i===0&&st.items.length>1?'<span class="pill gold">opener</span>':(i===st.items.length-1&&st.items.length>1?'<span class="pill gold">closer</span>':'');
+      h+='<li class="item"><span class="num">'+(i+1)+'</span><div class="body" data-act="edit" data-id="'+id+'"><div class="name">'+esc(e.name)+tag+'</div><div class="meta">'+esc(e.method)+(e.method?' &middot; ':'')+mins(e)+' min'+(e.status==='learn'?' &middot; still learning':'')+'</div></div>'+
+        '<div class="arrows"><button data-act="sup" data-i="'+i+'" aria-label="Move up">&#9650;</button><button data-act="sdown" data-i="'+i+'" aria-label="Move down">&#9660;</button></div><button class="small" data-act="srm" data-i="'+i+'" aria-label="Remove">&times;</button></li>';
+    });
+    h+='</ul><div class="row"><button class="primary grow" data-act="saddopen">Add effect</button></div>';
+    h+='<label for="setnotes">Set notes</label><textarea id="setnotes" data-input="setnotes" placeholder="Venue, props to bring, reset between effects...">'+esc(st.notes)+'</textarea>';
+    h+='<div class="row"><button data-act="setedit">Rename or retime</button><button class="danger" data-act="setdel">Delete set</button></div>';
+    return h;
+  }
+  h+='<div class="hint" style="margin-top:8px">Build sets from your rotation and mastered effects. Running times come from each effect.</div><ul class="list">';
+  if(!S.sets.length)h+='<li class="empty">No sets yet.</li>';
+  S.sets.forEach(function(st){
+    h+='<li class="item"><div class="body" data-act="setopen" data-id="'+st.id+'"><div class="name">'+esc(st.name)+'<span class="pill">'+esc(st.type)+'</span></div><div class="meta">'+st.items.length+' effect'+(st.items.length===1?'':'s')+' &middot; '+setMins(st)+' min'+(st.target?' of '+esc(st.target):'')+'</div></div></li>';
+  });
+  h+='</ul><div class="row"><button class="primary grow" data-act="setnew">New set</button></div>';
+  return h;
+}
+function vMore(){
+  var h='<div class="card"><h2>Backup</h2><div class="hint">Your lists are saved on this phone, in this browser. Export a backup now and then, and before you clear browser data or switch phones.</div>'+
+    '<div class="row"><button class="grow" data-act="export">Download backup</button><button class="grow" data-act="copy">Copy backup</button></div>'+
+    '<label for="importbox">Restore from a backup</label><textarea id="importbox" placeholder="Paste a backup here"></textarea><div class="row"><button data-act="import">Restore</button></div></div>';
+  h+='<div class="card"><h2>Magic Library</h2><div class="hint">'+(LIB?libInfo.count.toLocaleString()+' items, from your Magic Library Finder'+(libInfo.when?', updated '+esc(new Date(libInfo.when).toLocaleDateString(undefined,{month:'short',day:'numeric'})):''):(libInfo.state==='loading'?'Loading...':'Not loaded. You need a connection the first time.'))+'</div>'+
+    '<div class="row"><button data-act="librefresh">Refresh library</button><a class="btnlink" href="../Magic-Library/" target="_blank" rel="noopener">Open the Finder</a></div></div>';
+  h+='<div class="card"><h2>Nightly reminder</h2><div class="hint">Set a daily reminder on your phone for your practice time, and add this app to your home screen so it opens in one tap.</div></div>';
+  h+='<div class="card"><h2>Practice log</h2>';
+  var recent=S.log.slice(-14).reverse();
+  if(!recent.length)h+='<div class="hint">Nothing logged yet.</div>';
+  else{h+='<ul class="list">';recent.forEach(function(l){var e=byId(l.id);h+='<li class="item"><div class="body"><div class="name">'+esc(e?e.name:'Removed effect')+'</div><div class="meta">'+esc(fmt(l.date))+(e&&e.method?' &middot; '+esc(e.method):'')+'</div></div></li>'});h+='</ul>'}
+  h+='</div><div class="card"><h2>Start over</h2><div class="hint">Puts back the original rotation, learn list and empty sets, and clears the log.</div><div class="row"><button class="danger" data-act="reset">Reset everything</button></div></div>';
+  return h;
+}
+function render(){
+  var d=new Date(Date.now()-4*3600e3);
+  document.getElementById('today').textContent=d.toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'});
+  var v={tonight:vTonight,rep:vRep,sets:vSets,more:vMore}[ui.tab]();
+  document.getElementById('view').innerHTML=v;
+  Array.prototype.forEach.call(document.querySelectorAll('#nav button'),function(b){b.classList.toggle('on',b.getAttribute('data-tab')===ui.tab)});
+}
+
+/* ---------- editors ---------- */
+function editSheet(e,isNew){
+  var opts=Object.keys(STATUS).map(function(k){return '<option value="'+k+'"'+(e.status===k?' selected':'')+'>'+STATUS[k]+'</option>'}).join('');
+  openModal('<h2>'+(isNew?'New effect':'Edit effect')+'</h2>'+
+    '<label for="f-name">Name</label><input id="f-name" value="'+esc(e.name)+'" placeholder="Out of This World">'+
+    '<label for="f-method">Method or source</label><input id="f-method" value="'+esc(e.method)+'" placeholder="Whose version, or where it\'s from">'+
+    '<label for="f-focus">Practice focus</label><textarea id="f-focus" placeholder="What to work on when it comes up">'+esc(e.focus)+'</textarea>'+
+    '<label for="f-notes">Notes</label><textarea id="f-notes" placeholder="Props, setup, ideas">'+esc(e.notes)+'</textarea>'+
+    '<label for="f-min">Running time (minutes)</label><input id="f-min" type="number" inputmode="decimal" min="0" step="0.5" value="'+esc(e.minutes)+'">'+
+    '<label for="f-status">List</label><select id="f-status">'+opts+'</select>'+
+    '<label for="f-topic">Library topic</label><input id="f-topic" data-lib="1" value="'+esc(e.libTopic||'')+'" placeholder="Leave blank to use the name">'+
+    '<label for="f-people">Library people</label><input id="f-people" data-lib="1" value="'+esc(e.libPeople!==undefined?e.libPeople:peopleOf(e).join(', '))+'" placeholder="Creators, separated by commas">'+
+    '<div class="row"><button class="primary grow" data-act="save" data-id="'+(isNew?'':e.id)+'">Save</button><button data-act="close">Cancel</button></div>'+
+    (isNew?'':'<div class="row"><button class="danger" data-act="del" data-id="'+e.id+'">Delete effect</button></div>')+
+    '<div class="focus"><div class="eyebrow">From your library</div><div id="libres">'+libBlock(e,8)+'</div></div>');
+}
+function draftFromSheet(){
+  var g=function(x){var el=document.getElementById(x);return el?el.value:''};
+  return {name:g('f-name').trim(),method:g('f-method').trim(),libTopic:g('f-topic').trim(),libPeople:g('f-people').trim()};
+}
+var libTimer=null;
+function refreshSheetLib(){clearTimeout(libTimer);libTimer=setTimeout(function(){var el=document.getElementById('libres');if(el)el.innerHTML=libBlock(draftFromSheet(),8)},250)}
+function libSheet(e){
+  openModal('<h2>'+esc(e.name)+'</h2><div class="method">'+esc(e.method)+'</div><div class="eyebrow" style="margin-top:12px">From your library</div>'+libBlock(e,50)+
+    '<div class="row"><button class="primary grow" data-act="close">Done</button></div>');
+}
+function saveEdit(id){
+  var g=function(x){return document.getElementById(x).value};
+  var name=g('f-name').trim();
+  if(!name){document.getElementById('f-name').focus();toast('Give it a name');return}
+  var data={name:name,method:g('f-method').trim(),focus:g('f-focus').trim(),notes:g('f-notes').trim(),minutes:parseFloat(g('f-min'))||0,status:g('f-status'),libTopic:g('f-topic').trim(),libPeople:g('f-people').trim()};
+  if(!id){
+    var e={id:uid(),last:null,count:0};for(var k in data)e[k]=data[k];
+    S.effects.push(e);if(e.status==='rotation')S.rotation.push(e.id);
+    ui.seg=e.status;
+  }else{
+    var x=byId(id);if(!x)return;var old=x.status;for(var k2 in data)x[k2]=data[k2];
+    if(old==='rotation'&&x.status!=='rotation')removeFromRotation(id);
+    if(old!=='rotation'&&x.status==='rotation')S.rotation.push(id);
+  }
+  normalize();save();closeModal();render();toast('Saved');
+}
+function setSheet(st){
+  var isNew=!st;st=st||{name:'',type:'Close-up',target:''};
+  openModal('<h2>'+(isNew?'New set':'Set details')+'</h2>'+
+    '<label for="s-name">Name</label><input id="s-name" value="'+esc(st.name)+'" placeholder="Close-up set">'+
+    '<label for="s-type">Type</label><select id="s-type">'+TYPES.map(function(t){return '<option'+(st.type===t?' selected':'')+'>'+t+'</option>'}).join('')+'</select>'+
+    '<label for="s-target">Target length (minutes, optional)</label><input id="s-target" type="number" inputmode="decimal" min="0" value="'+esc(st.target)+'">'+
+    '<div class="row"><button class="primary grow" data-act="setsave" data-id="'+(isNew?'':st.id)+'">Save</button><button data-act="close">Cancel</button></div>');
+}
+function addPicker(){
+  var st=setById(ui.setId);if(!st)return;
+  var h='<h2>Add to '+esc(st.name)+'</h2><div class="hint">Tap to add. Tap again to add it twice.</div>';
+  ['rotation','mastered','learn'].forEach(function(k){
+    var list=k==='rotation'?rot():S.effects.filter(function(e){return e.status===k});
+    if(!list.length)return;
+    h+='<div class="group">'+STATUS[k]+'</div><ul class="list">';
+    list.forEach(function(e){var c=st.items.filter(function(x){return x===e.id}).length;h+='<li class="item"><div class="body" data-act="sadd" data-id="'+e.id+'"><div class="name">'+esc(e.name)+(c?'<span class="pill gold">in set</span>':'')+'</div><div class="meta">'+esc(e.method)+'</div></div><button class="small" data-act="sadd" data-id="'+e.id+'">Add</button></li>'});
+    h+='</ul>';
+  });
+  h+='<div class="row"><button class="primary grow" data-act="close">Done</button></div>';
+  openModal(h);
+}
+function pickSheet(){
+  var h='<h2>Practice something else tonight</h2><div class="hint">Your rotation keeps its place, so tonight\'s scheduled effect comes up next time.</div>';
+  ['rotation','mastered'].forEach(function(k){
+    var list=k==='rotation'?rot():S.effects.filter(function(e){return e.status===k});
+    if(!list.length)return;
+    h+='<div class="group">'+STATUS[k]+'</div><ul class="list">';
+    list.forEach(function(e){h+='<li class="item"><div class="body" data-act="pick" data-id="'+e.id+'"><div class="name">'+esc(e.name)+'</div><div class="meta">'+esc(e.method)+'</div></div></li>'});
+    h+='</ul>';
+  });
+  h+='<div class="row"><button class="grow" data-act="close">Cancel</button></div>';
+  openModal(h);
+}
+function move(arr,i,d){var j=i+d;if(j<0||j>=arr.length)return false;var t=arr[i];arr[i]=arr[j];arr[j]=t;return true}
+
+/* ---------- actions ---------- */
+var ACT={
+  tab:function(b){ui.tab=b.getAttribute('data-tab');if(ui.tab!=='sets')ui.setId=null;render();window.scrollTo(0,0)},
+  seg:function(b){ui.seg=b.getAttribute('data-seg');render()},
+  done:function(){
+    var t=tonight();if(!t||todayLog())return;
+    var r=rot(),sched=r[S.next];
+    S.log.push({date:dayKey(),id:t.id,prevNext:S.next,prevLast:t.last});
+    t.last=dayKey();t.count=(t.count||0)+1;
+    if(!picked()&&sched&&sched.id===t.id)S.next=(S.next+1)%r.length;
+    S.pick=null;save();render();toast('Logged. See you tomorrow night.');
+  },
+  undo:function(){
+    var t=dayKey(),i;for(i=S.log.length-1;i>=0;i--)if(S.log[i].date===t)break;if(i<0)return;
+    var l=S.log.splice(i,1)[0],e=byId(l.id);
+    if(e){e.last=l.prevLast;e.count=Math.max(0,(e.count||1)-1)}
+    S.next=l.prevNext;normalize();save();render();
+  },
+  skip:function(){if(picked())S.pick=null;else{var n=S.rotation.length;if(n)S.next=(S.next+1)%n}save();render()},
+  pickopen:pickSheet,
+  libopen:function(b){var e=byId(b.getAttribute('data-id'));if(e)libSheet(e)},
+  librefresh:function(){toast('Refreshing library...');loadLib(true)},
+  pick:function(b){S.pick={date:dayKey(),id:b.getAttribute('data-id')};save();closeModal();render()},
+  up:function(b){var i=S.rotation.indexOf(b.getAttribute('data-id'));shift(i,-1)},
+  down:function(b){var i=S.rotation.indexOf(b.getAttribute('data-id'));shift(i,1)},
+  add:function(){editSheet({name:'',method:'',focus:'',notes:'',minutes:5,status:ui.seg},true)},
+  edit:function(b){var e=byId(b.getAttribute('data-id'));if(e)editSheet(e,false)},
+  save:function(b){saveEdit(b.getAttribute('data-id'))},
+  del:function(b){
+    var id=b.getAttribute('data-id'),e=byId(id);if(!e)return;
+    if(!window.confirm('Delete '+e.name+(e.method?' ('+e.method+')':'')+'? It also leaves any sets.'))return;
+    e.status='x';removeFromRotation(id);
+    S.effects=S.effects.filter(function(x){return x.id!==id});
+    normalize();save();closeModal();render();toast('Deleted');
+  },
+  torot:function(b){var e=byId(b.getAttribute('data-id'));if(!e)return;e.status='rotation';normalize();save();render();toast(e.name+' added to the rotation')},
+  close:function(){closeModal();render()},
+  setnew:function(){setSheet(null)},
+  setedit:function(){setSheet(setById(ui.setId))},
+  setsave:function(b){
+    var id=b.getAttribute('data-id'),name=document.getElementById('s-name').value.trim();
+    if(!name){document.getElementById('s-name').focus();toast('Give it a name');return}
+    var type=document.getElementById('s-type').value,target=document.getElementById('s-target').value.trim();
+    if(id){var st=setById(id);st.name=name;st.type=type;st.target=target}
+    else{var n={id:uid(),name:name,type:type,target:target,items:[],notes:''};S.sets.push(n);ui.setId=n.id}
+    save();closeModal();render();
+  },
+  setopen:function(b){ui.setId=b.getAttribute('data-id');render();window.scrollTo(0,0)},
+  setback:function(){ui.setId=null;render()},
+  setdel:function(){var st=setById(ui.setId);if(!st||!window.confirm('Delete '+st.name+'?'))return;S.sets=S.sets.filter(function(x){return x.id!==st.id});ui.setId=null;save();render()},
+  saddopen:addPicker,
+  sadd:function(b){var st=setById(ui.setId);if(!st)return;var e=byId(b.getAttribute('data-id'));st.items.push(e.id);save();toast(e.name+' added');addPicker()},
+  sup:function(b){var st=setById(ui.setId);if(move(st.items,+b.getAttribute('data-i'),-1)){save();render()}},
+  sdown:function(b){var st=setById(ui.setId);if(move(st.items,+b.getAttribute('data-i'),1)){save();render()}},
+  srm:function(b){var st=setById(ui.setId);st.items.splice(+b.getAttribute('data-i'),1);save();render()},
+  export:function(){
+    var blob=new Blob([JSON.stringify(S,null,1)],{type:'application/json'});
+    var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='nightly-rotation-backup-'+dayKey()+'.json';
+    document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},1000);
+  },
+  copy:function(){
+    var txt=JSON.stringify(S);
+    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(function(){toast('Backup copied')},function(){fallbackCopy(txt)})}else fallbackCopy(txt);
+  },
+  import:function(){
+    var raw=document.getElementById('importbox').value.trim();if(!raw){toast('Paste a backup first');return}
+    var o;try{o=JSON.parse(raw)}catch(e){toast('That isn\'t a valid backup');return}
+    if(!valid(o)){toast('That isn\'t a valid backup');return}
+    if(!window.confirm('Replace everything here with this backup?'))return;
+    S=o;migrate();normalize();save();ui={tab:'tonight',seg:'rotation',setId:null};render();toast('Restored');
+  },
+  reset:function(){if(!window.confirm('Reset everything to the original lists? Your log and sets will be cleared.'))return;S=seed();save();ui={tab:'tonight',seg:'rotation',setId:null};render();toast('Reset')}
+};
+function shift(i,d){
+  if(i<0)return;var cur=S.rotation[S.next];
+  if(move(S.rotation,i,d)){S.next=S.rotation.indexOf(cur);save();render()}
+}
+function fallbackCopy(txt){var ta=document.getElementById('importbox');if(ta){ta.value=txt;ta.select();try{document.execCommand('copy');toast('Backup copied')}catch(e){toast('Select the text and copy it')}}}
+
+document.addEventListener('click',function(ev){
+  var b=ev.target.closest('[data-act]');
+  if(!b){if(ev.target.id==='modal')closeModal();return}
+  var f=ACT[b.getAttribute('data-act')];if(f){ev.preventDefault();f(b)}
+});
+document.addEventListener('input',function(ev){
+  if(ev.target.getAttribute('data-input')==='setnotes'){var st=setById(ui.setId);if(st){st.notes=ev.target.value;save()}}
+  var id=ev.target.id;if(id==='f-name'||id==='f-method'||id==='f-topic'||id==='f-people')refreshSheetLib();
+});
+document.addEventListener('visibilitychange',function(){if(!document.hidden)render()});
+loadLib(false);
+render();
+window.__app={get S(){return S},get ui(){return ui}};
+})();
+</script>
+</body>
+</html>
