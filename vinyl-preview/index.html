@@ -221,7 +221,8 @@ details summary{cursor:pointer;font-weight:800;color:var(--teal-d);margin-top:10
   background:var(--ink);color:#fbf3e2;padding:10px 16px;border-radius:999px;z-index:90;transition:.2s;pointer-events:none;max-width:90vw;text-align:center;font-weight:600}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 .foot{font-size:13px;color:var(--ink2);margin-top:18px}
-.foot a{color:var(--teal-d)}
+.foot a,.panel a{color:var(--teal-d)}
+.item.wrap .it small{white-space:normal}
 @media (max-width:360px){ .row3{grid-template-columns:1fr 1fr} .logo{font-size:23px} }
 </style>
 </head>
@@ -593,7 +594,8 @@ function openSheet(html){
   $('#sheet').classList.add('on'); $('#veil').classList.add('on'); sheetOpen = true;
   $('#sheet').scrollTop = 0;
 }
-function closeSheet(){ $('#sheet').classList.remove('on'); $('#veil').classList.remove('on'); sheetOpen = false; }
+function closeSheet(){ $('#sheet').classList.remove('on'); $('#veil').classList.remove('on'); sheetOpen = false;
+  setTimeout(function(){ if (!sheetOpen) $('#sheetBody').innerHTML = ''; }, 260); }
 function head(t){ return '<div class="sheet-head"><h2>' + esc(t) + '</h2><button class="x" data-act="closeSheet" aria-label="Close">×</button></div>'; }
 
 var ICON = {
@@ -638,7 +640,7 @@ function pickSheet(target, cands, opts){
   lastCands = cands;
   var t = opts.barcode ? (cands.length ? 'Which pressing?' : 'Not found') : (cands.length ? 'Pick a match' : 'No matches');
   var row = function(c, i){
-    return '<li><button class="item" data-act="pickCand" data-i="' + i + '" data-target="' + target + '"' + (opts.barcode ? ' data-barcode="' + esc(opts.barcode) + '"' : '') + '>' + coverHTML(c) +
+    return '<li><button class="item wrap" data-act="pickCand" data-i="' + i + '" data-target="' + target + '"' + (opts.barcode ? ' data-barcode="' + esc(opts.barcode) + '"' : '') + '>' + coverHTML(c) +
       '<span class="it"><b>' + esc(c.artist) + '</b><span class="t">' + esc(c.title) + '</span><small>' + esc(candLine(c)) + '</small></span></button></li>';
   };
   var nv = 0; cands.forEach(function(c){ if (c.vinyl) nv++; });
@@ -662,7 +664,7 @@ function formSheet(target, it, from){
   var w = target === 'want', existing = !!(it.id && (w ? findWant(it.id) : findRec(it.id)));
   var title = existing ? (w ? 'Want list record' : 'In your crate') : (w ? 'Add to want list' : 'Add to crate');
   var h = head(title) + '<form id="itemForm" data-target="' + target + '" data-id="' + esc(existing ? it.id : '') + '" data-from="' + esc(from || '') + '" autocomplete="off">';
-  if (it.mbid || it.rgid || existing) h += '<div class="form-cover">' + coverHTML(it, true) + '<div class="small muted">' + (it.mbid ? 'Details from MusicBrainz. Fix anything that doesn\u2019t match your copy.' : '') + '</div></div>';
+  if (it.mbid || it.rgid || existing) h += '<div class="form-cover">' + coverHTML(it, true) + '<div class="small muted">' + (it.mbid ? (w ? 'Details from MusicBrainz.' : 'Details from MusicBrainz. Fix anything that doesn\u2019t match your copy.') : '') + '</div></div>';
   h += '<input type="hidden" name="mbid" value="' + esc(it.mbid || '') + '"><input type="hidden" name="rgid" value="' + esc(it.rgid || '') + '">';
   h += inp('artist', 'Artist', it.artist) + inp('title', 'Title', it.title);
   h += '<div class="row2">' + inp('year', 'Year', it.year, ' inputmode="numeric" maxlength="4"') + inp('country', 'Country', it.country) + '</div>';
@@ -728,7 +730,9 @@ function runDig(input, quiet){
   if (!quiet) out.scrollIntoView && out.scrollIntoView({block:'start', behavior:'smooth'});
   mbQuery(barcodeQuery(d)).then(function(c){ state.cands = c; }).catch(function(){ state.err = true; }).then(function(){
     if (seq !== digSeq) return;
+    var keep = $('#cmpPrice') ? $('#cmpPrice').value : '';
     state.loading = false; out.innerHTML = digHTML(state); wireCompare();
+    if (keep && $('#cmpPrice')) { $('#cmpPrice').value = keep; $('#cmpPrice').dispatchEvent(new Event('input')); }
   });
   wireCompare();
 }
@@ -749,10 +753,10 @@ function digHTML(s){
     if (tgt != null) h += '<div class="compare"><label class="field" style="margin:0"><span>Price on this copy</span><input id="cmpPrice" inputmode="decimal" placeholder="$" data-target="' + tgt + '"></label><div class="compare-out" id="cmpOut"></div></div>';
     h += '<div class="btns"><button class="btn" data-act="gotIt" data-id="' + esc(wanted[0].id) + '">Got it \u2014 move to crate</button></div></div>';
   }
-  if (top) {
+  if (top && !s.owned.length && !s.wanted.length) {
     h += '<div class="rcard"><div class="head">' + coverHTML(top, true) + '<span class="it"><b>' + esc(top.artist) + '</b><span class="t">' + esc(top.title) + '</span><small>' + esc(candLine(top)) + '</small></span></div>' +
       (s.cands.length > 1 ? '<p class="small muted">' + s.cands.length + ' releases share this barcode. You\u2019ll pick the pressing when you add it.</p>' : '') + '</div>';
-  } else if (!s.loading) {
+  } else if (!top && !s.loading) {
     h += '<p class="small">' + (s.err ? 'Couldn\u2019t look up the name (no signal?). The check above used only what\u2019s saved on this phone.' : 'MusicBrainz doesn\u2019t know barcode ' + esc(s.code) + ', so I can\u2019t check the name. The check above used the barcode only.') + '</p>';
   }
   if (!s.loading) {
