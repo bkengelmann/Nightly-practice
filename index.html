@@ -72,6 +72,12 @@ textarea{min-height:72px;resize:vertical}
 .toast{position:fixed;left:50%;bottom:calc(86px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:8px 14px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:20}
 .toast.show{opacity:1}
 .over{color:#e7a3a7}
+.loc{font-size:12px;color:var(--gold);margin-top:1px}
+.item.lib{padding:8px 12px;margin-bottom:6px;background:var(--panel2)}
+.item.lib .name{font-weight:500;font-size:15px}
+.card .list{margin:8px 0}
+.hint.more{margin:-2px 0 6px}
+a.btnlink{display:inline-block;color:var(--text);background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:11px 14px;text-decoration:none}
 </style>
 </head>
 <body>
@@ -95,25 +101,25 @@ function uid(){return Math.random().toString(36).slice(2,10)}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 
 var SEED=[
- ['Out of This World','Derren Brown (setup)','Get the setup in unnoticed. Alternate nights with and without the mistake-prediction kicker.','','rotation'],
- ['Triumph','Jared Kopf (small setup)','Load the small setup without notice, then make the shuffle look careless.','','rotation'],
- ['Wild Card','Your routine, as is','One full run at performance pace with no stopping.','','rotation'],
- ['Spelling effect','Stay Frosty (setup)','One full run. Keep the spell even and the patter tight.','','rotation'],
- ['Out of This World','Eugene Burger (impromptu)','Work from a shuffled deck so nothing looks set.','','rotation'],
- ['Triumph','Jason England (Zarrow or push-through)','Try both shuffles and keep whichever reads more like a real shuffle.','','rotation'],
- ['Wild Card rework','Samelson masterclass, Science Friction','Finish the Samelson masterclass, then work your Wild Card using Science Friction.','Drop this slot once the new routine is settled.','rotation'],
- ['Spelling effect','Eugene Burger (impromptu)','One full run with a shuffled deck. Keep the spell even.','','rotation'],
- ['Truth in Advertising','John Guastaferro','','','learn'],
- ['No Half Measures','','','Needs a King of Clubs force deck.','learn'],
- ['Ace assembly','John Guastaferro','','','learn'],
- ['Ace assembly','David Regal','','','learn'],
- ['Ace assembly','Luke Jermay','','','learn'],
- ['Ace effect','Caleb Wiles (lecture notes)','','','learn'],
- ['Four Nightmares','Tenyo','','','learn']
+ ['Out of This World','Derren Brown (setup)','Get the setup in unnoticed. Alternate nights with and without the mistake-prediction kicker.','','rotation','out of this world','Derren Brown'],
+ ['Triumph','Jared Kopf (small setup)','Load the small setup without notice, then make the shuffle look careless.','','rotation','triumph','Jared Kopf'],
+ ['Wild Card','Your routine, as is','One full run at performance pace with no stopping.','','rotation','wild card',''],
+ ['Spelling effect','Stay Frosty (setup)','One full run. Keep the spell even and the patter tight.','','rotation','spelling',''],
+ ['Out of This World','Eugene Burger (impromptu)','Work from a shuffled deck so nothing looks set.','','rotation','out of this world','Eugene Burger'],
+ ['Triumph','Jason England (Zarrow or push-through)','Try both shuffles and keep whichever reads more like a real shuffle.','','rotation','triumph','Jason England'],
+ ['Wild Card rework','Samelson masterclass, Science Friction','Finish the Samelson masterclass, then work your Wild Card using Science Friction.','Drop this slot once the new routine is settled.','rotation','wild card','Peter Samelson, Helder Guimarães'],
+ ['Spelling effect','Eugene Burger (impromptu)','One full run with a shuffled deck. Keep the spell even.','','rotation','spelling','Eugene Burger'],
+ ['Truth in Advertising','John Guastaferro','','','learn','truth in advertising','John Guastaferro'],
+ ['No Half Measures','','','Needs a King of Clubs force deck.','learn','no half measures',''],
+ ['Ace assembly','John Guastaferro','','','learn','ace assembly','John Guastaferro'],
+ ['Ace assembly','David Regal','','','learn','ace assembly','David Regal'],
+ ['Ace assembly','Luke Jermay','','','learn','ace assembly','Luke Jermay'],
+ ['Ace effect','Caleb Wiles (lecture notes)','','','learn','ace','Caleb Wiles'],
+ ['Four Nightmares','Tenyo','','','learn','four nightmares','Tenyo']
 ];
 
 function seed(){
-  var effects=SEED.map(function(a){return {id:uid(),name:a[0],method:a[1],focus:a[2],notes:a[3],minutes:5,status:a[4],last:null,count:0}});
+  var effects=SEED.map(function(a){return {id:uid(),name:a[0],method:a[1],focus:a[2],notes:a[3],minutes:5,status:a[4],last:null,count:0,libTopic:a[5],libPeople:a[6]}});
   var sets=[['Close-up set','Close-up'],['Stand-up set','Stand-up'],['Walk-around set','Walk-around']].map(function(a){return {id:uid(),name:a[0],type:a[1],items:[],notes:'',target:''}});
   return {v:1,effects:effects,rotation:effects.filter(function(e){return e.status==='rotation'}).map(function(e){return e.id}),next:0,log:[],pick:null,sets:sets};
 }
@@ -123,7 +129,155 @@ function valid(o){return o&&Array.isArray(o.effects)&&Array.isArray(o.rotation)&
 
 var S=load()||seed();
 var ui={tab:'tonight',seg:'rotation',setId:null};
-normalize();save();
+migrate();normalize();save();
+
+function migrate(){
+  S.effects.forEach(function(e){
+    if(e.libTopic!==undefined)return;
+    for(var i=0;i<SEED.length;i++)if(SEED[i][0]===e.name&&SEED[i][1]===e.method){e.libTopic=SEED[i][5];e.libPeople=SEED[i][6];return}
+  });
+  S.v=2;
+}
+
+/* ---------- magic library ---------- */
+var LIB_URLS=['../Magic-Library/library.json','https://raw.githubusercontent.com/bkengelmann/Magic-Library/main/library.json'];
+var LKEY='nightly-library-cache';
+var LF={id:0,title:1,creator:2,source:3,format:4,sub:5,topics:6,notes:7,inf:8,status:9,dom:10,copies:11,set:12};
+var LSYN=[
+ ["acaan","any card at any number","card at any number","caan"],
+ ["ootw","out of this world"],
+ ["memorized deck","memorised deck","memdeck","mem deck","mnemonica","aronson stack","tamariz stack","stacked deck"],
+ ["torn and restored","t&r","tnr","torn & restored"],
+ ["double lift","dl","double turnover"],
+ ["cups and balls","chop cup","cups & balls"],
+ ["strolling","restaurant","walk-around","walkaround","table hopping"],
+ ["kids","children","family show"],
+ ["mentalism","mind reading","mindreading"],
+ ["coins across","three fly","coins through"],
+ ["gypsy thread","torn and restored thread","hindu thread"],
+ ["false shuffle","zarrow","false cut"],
+ ["cull","culling","spread cull"],
+ ["pass","shift","classic pass"],
+ ["book test","booktest"],
+ ["metal bending","spoon bending","fork bending"],
+ ["bizarre","dark magic","seance"],
+ ["gambling","cheating","false deal","second deal","bottom deal"],
+ ["ace assembly","ace assemblies","four ace assembly","assembly"]
+];
+var LIB=null,libInfo={state:'loading',count:0,when:null};
+function fold(s){s=String(s||'').toLowerCase();return s.normalize?s.normalize('NFD').replace(/[\u0300-\u036f]/g,''):s}
+function rxq(s){return s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')}
+function prepLib(arr){
+  arr=arr.filter(function(it){return Array.isArray(it)&&it[LF.status]==='ok'});
+  arr.forEach(function(it){it.T=fold(it[LF.title]);it.C=fold(it[LF.creator]);it.P=fold(it[LF.topics]);it.I=fold(it[LF.inf]);it.N=fold(it[LF.notes]+' '+it[LF.sub])});
+  return arr;
+}
+function loadLib(force){
+  if(!force&&!LIB){try{var c=localStorage.getItem(LKEY);if(c){var o=JSON.parse(c);LIB=prepLib(o.data);libInfo={state:'ready',count:LIB.length,when:o.when}}}catch(e){}}
+  if(typeof fetch!=='function'){if(!LIB)libInfo.state='error';return}
+  libInfo.state=LIB?'ready':'loading';
+  var i=0;
+  (function next(){
+    if(i>=LIB_URLS.length){if(!LIB)libInfo.state='error';if(force)toast('Couldn\'t reach your library');render();return}
+    var u=LIB_URLS[i++];
+    fetch(u,{cache:'no-cache'}).then(function(r){if(!r.ok)throw new Error(r.status);return r.json()}).then(function(data){
+      if(!Array.isArray(data)||!data.length)throw new Error('empty');
+      LIB=prepLib(data);var when=new Date().toISOString();
+      libInfo={state:'ready',count:LIB.length,when:when};
+      try{localStorage.setItem(LKEY,JSON.stringify({when:when,data:data}))}catch(e){}
+      if(force)toast('Library updated');
+      render();refreshSheetLib();
+    }).catch(next);
+  })();
+}
+function lparse(q){
+  var s=' '+fold(q).replace(/\s+/g,' ').trim()+' ',groups=[],phr=[];
+  s=s.replace(/"([^"]+)"/g,function(_,p){groups.push([p.trim()]);return ' '});
+  LSYN.forEach(function(g){g.forEach(function(p){phr.push([p,g])})});
+  phr.sort(function(a,b){return b[0].length-a[0].length});
+  phr.forEach(function(pg){var re=new RegExp('(^|[^a-z0-9])'+rxq(pg[0])+'(?![a-z0-9])');if(re.test(s)){s=s.replace(re,' ');groups.push(pg[1])}});
+  s.split(/[\s,]+/).forEach(function(t){if(t.length>1&&['the','and','for','with','of','to','in','on','at','by','an','a'].indexOf(t)<0)groups.push([t])});
+  return groups.map(function(g){return {re:new RegExp('(^|[^a-z0-9])('+g.map(rxq).join('|')+')')}});
+}
+function lscore(it,groups,phrase){
+  var total=0;
+  for(var i=0;i<groups.length;i++){
+    var re=groups[i].re,b=0;
+    if(re.test(it.P))b=5;else if(re.test(it.T))b=4;else if(re.test(it.C))b=4;else if(re.test(it.I))b=2;else if(re.test(it.N))b=1;
+    if(!b)return 0;
+    if(b===5&&re.test(it.T))b=6;
+    total+=b;
+  }
+  if(phrase&&groups.length>1){if(it.T.indexOf(phrase)>=0)total+=3;if(it.P.indexOf(phrase)>=0)total+=3}
+  return total;
+}
+function topicOf(e){return String(e.libTopic||e.name||'').trim()}
+function peopleOf(e){
+  var s=e.libPeople!==undefined?e.libPeople:String(e.method||'').replace(/\([^)]*\)/g,'');
+  return String(s||'').split(/,|;|\/|\band\b|&/).map(function(x){return x.trim()}).filter(function(x){return fold(x).length>2});
+}
+function groupKey(it){
+  if(it[LF.set])return 's|'+it[LF.source]+'|'+it[LF.sub]+'|'+fold(it[LF.set]);
+  return 't|'+it.T.replace(/\s*(\(\d+\)|[-:]?\s*(disc|vol\.?|volume|part)\s*\d+)\s*$/,'');
+}
+function collect(scoreFn,exclude){
+  var list=[],idx={};
+  LIB.forEach(function(it){
+    var s=scoreFn(it);if(!s)return;
+    var k=groupKey(it);if(exclude&&exclude[k])return;
+    if(idx[k]){idx[k].n++;if(s>idx[k].s)idx[k].s=s;return}
+    var x={it:it,s:s,n:1};idx[k]=x;list.push(x);
+  });
+  list.sort(function(a,b){return b.s-a.s||a.it.T.localeCompare(b.it.T,undefined,{numeric:true})});
+  return {list:list,idx:idx};
+}
+function libFind(e){
+  if(!LIB)return null;
+  var topic=topicOf(e),groups=topic?lparse(topic):[],phrase=fold(topic).trim();
+  var ppl=peopleOf(e).map(function(p){return {name:p,re:new RegExp('(^|[^a-z0-9])'+rxq(fold(p))+'(?![a-z0-9])')}});
+  var tr=groups.length?collect(function(it){
+    var s=lscore(it,groups,phrase);if(!s)return 0;
+    for(var j=0;j<ppl.length;j++)if(ppl[j].re.test(it.C)||ppl[j].re.test(it.T)||ppl[j].re.test(it.P))return s+8;
+    return s;
+  }):{list:[],idx:{}};
+  var people=ppl.map(function(pp){return {name:pp.name,list:collect(function(it){return pp.re.test(it.C)?1:0},tr.idx).list}});
+  var total=tr.list.length;people.forEach(function(p){total+=p.list.length});
+  return {topic:topic,list:tr.list,people:people,total:total};
+}
+function shortFmt(f){return String(f||'').replace('Video - ','').replace(' Effect/Tutorial','').replace(' / Physical','').replace(' / Publication','').replace(' / Misc','')}
+function locText(it){
+  if(it[LF.source]==='Physical')return (it[LF.sub]||'Physical').replace(' - ',' · ');
+  if(it[LF.source]==='Local Files')return 'F:\\Magic\\'+(it[LF.sub]||'');
+  return it[LF.source]+' account';
+}
+function libItem(x){
+  var it=x.it;
+  return '<li class="item lib"><div class="body"><div class="name">'+esc(it[LF.title])+(x.n>1?'<span class="pill">'+x.n+' parts</span>':'')+'</div>'+
+    '<div class="meta">'+esc([it[LF.creator],shortFmt(it[LF.format])].filter(Boolean).join(' · '))+'</div><div class="loc">'+esc(locText(it))+'</div></div></li>';
+}
+function libBlock(e,limit){
+  if(!LIB)return '<div class="hint">'+(libInfo.state==='loading'?'Loading your Magic Library...':'Couldn\'t load your Magic Library. Try Refresh library under More.')+'</div>';
+  var r=libFind(e);
+  if(!r.total)return '<div class="hint">Nothing in your library matches '+esc(r.topic?'"'+r.topic+'"':'this effect')+' yet. Change the library topic or people when you edit the effect.</div>';
+  var h='';
+  function part(title,list){
+    if(!list.length)return;
+    h+='<div class="group">'+esc(title)+'</div><ul class="list">'+list.slice(0,limit).map(libItem).join('')+'</ul>';
+    if(list.length>limit)h+='<div class="hint more">and '+(list.length-limit)+' more</div>';
+  }
+  part('On '+r.topic,r.list);
+  r.people.forEach(function(p){part('More by '+p.name,p.list)});
+  return h;
+}
+function libPreview(e){
+  if(!LIB)return libBlock(e,3);
+  var r=libFind(e);
+  if(!r.total)return libBlock(e,3);
+  var top=r.list.slice(0,3);
+  r.people.forEach(function(p){if(top.length<3)top=top.concat(p.list.slice(0,3-top.length))});
+  return '<ul class="list">'+top.map(libItem).join('')+'</ul>'+(r.total>top.length?'<button class="small" data-act="libopen" data-id="'+e.id+'">See all '+r.total+'</button>':'');
+}
+function libCount(e){var r=LIB?libFind(e):null;return r?r.total:0}
 
 function byId(id){for(var i=0;i<S.effects.length;i++)if(S.effects[i].id===id)return S.effects[i];return null}
 function setById(id){for(var i=0;i<S.sets.length;i++)if(S.sets[i].id===id)return S.sets[i];return null}
@@ -168,6 +322,7 @@ function vTonight(){
       (t.notes?'<div class="hint" style="margin-top:8px">'+esc(t.notes)+'</div>':'')+
       '<div class="hint" style="margin-top:10px">'+esc(ago(t.last).replace(/^./,function(c){return c.toUpperCase()}))+'</div>'+
       '<div class="row"><button class="primary grow" data-act="done">Practiced</button><button data-act="skip">'+(p?'Back to rotation':'Skip')+'</button><button data-act="pickopen">Pick another</button></div></div>';
+    h+='<div class="card"><div class="eyebrow">From your library</div>'+libPreview(t)+'</div>';
     if(n>1){
       h+='<div class="group">Coming up</div><ul class="list">';
       for(var i=1;i<=Math.min(3,n-1);i++){var u=r[(S.next+i)%n];h+='<li class="item"><span class="num">'+((S.next+i)%n+1)+'</span><div class="body"><div class="name">'+esc(u.name)+'</div><div class="meta">'+esc(u.method)+'</div></div></li>'}
@@ -200,7 +355,8 @@ function vRep(){
     h+='<ul class="list">';
     if(!list.length)h+='<li class="empty">'+(ui.seg==='learn'?'Nothing on the learn list.':'Effects you can do cold go here. They leave the nightly rotation but stay in your act builder.')+'</li>';
     list.forEach(function(e){
-      h+='<li class="item"><div class="body" data-act="edit" data-id="'+e.id+'"><div class="name">'+esc(e.name)+'</div><div class="meta">'+esc([e.method,e.notes].filter(Boolean).join(' · '))+'</div></div><button class="small" data-act="torot" data-id="'+e.id+'">+ Rotation</button></li>';
+      var lc=libCount(e);
+      h+='<li class="item"><div class="body" data-act="edit" data-id="'+e.id+'"><div class="name">'+esc(e.name)+'</div><div class="meta">'+esc([e.method,e.notes].filter(Boolean).join(' · '))+'</div>'+(lc?'<div class="loc">'+lc+' in your library</div>':'')+'</div><button class="small" data-act="torot" data-id="'+e.id+'">+ Rotation</button></li>';
     });
     h+='</ul>';
   }
@@ -241,6 +397,8 @@ function vMore(){
   var h='<div class="card"><h2>Backup</h2><div class="hint">Your lists are saved on this phone, in this browser. Export a backup now and then, and before you clear browser data or switch phones.</div>'+
     '<div class="row"><button class="grow" data-act="export">Download backup</button><button class="grow" data-act="copy">Copy backup</button></div>'+
     '<label for="importbox">Restore from a backup</label><textarea id="importbox" placeholder="Paste a backup here"></textarea><div class="row"><button data-act="import">Restore</button></div></div>';
+  h+='<div class="card"><h2>Magic Library</h2><div class="hint">'+(LIB?libInfo.count.toLocaleString()+' items, from your Magic Library Finder'+(libInfo.when?', updated '+esc(new Date(libInfo.when).toLocaleDateString(undefined,{month:'short',day:'numeric'})):''):(libInfo.state==='loading'?'Loading...':'Not loaded. You need a connection the first time.'))+'</div>'+
+    '<div class="row"><button data-act="librefresh">Refresh library</button><a class="btnlink" href="../Magic-Library/" target="_blank" rel="noopener">Open the Finder</a></div></div>';
   h+='<div class="card"><h2>Nightly reminder</h2><div class="hint">Set a daily reminder on your phone for your practice time, and add this app to your home screen so it opens in one tap.</div></div>';
   h+='<div class="card"><h2>Practice log</h2>';
   var recent=S.log.slice(-14).reverse();
@@ -267,14 +425,27 @@ function editSheet(e,isNew){
     '<label for="f-notes">Notes</label><textarea id="f-notes" placeholder="Props, setup, ideas">'+esc(e.notes)+'</textarea>'+
     '<label for="f-min">Running time (minutes)</label><input id="f-min" type="number" inputmode="decimal" min="0" step="0.5" value="'+esc(e.minutes)+'">'+
     '<label for="f-status">List</label><select id="f-status">'+opts+'</select>'+
+    '<label for="f-topic">Library topic</label><input id="f-topic" data-lib="1" value="'+esc(e.libTopic||'')+'" placeholder="Leave blank to use the name">'+
+    '<label for="f-people">Library people</label><input id="f-people" data-lib="1" value="'+esc(e.libPeople!==undefined?e.libPeople:peopleOf(e).join(', '))+'" placeholder="Creators, separated by commas">'+
     '<div class="row"><button class="primary grow" data-act="save" data-id="'+(isNew?'':e.id)+'">Save</button><button data-act="close">Cancel</button></div>'+
-    (isNew?'':'<div class="row"><button class="danger" data-act="del" data-id="'+e.id+'">Delete effect</button></div>'));
+    (isNew?'':'<div class="row"><button class="danger" data-act="del" data-id="'+e.id+'">Delete effect</button></div>')+
+    '<div class="focus"><div class="eyebrow">From your library</div><div id="libres">'+libBlock(e,8)+'</div></div>');
+}
+function draftFromSheet(){
+  var g=function(x){var el=document.getElementById(x);return el?el.value:''};
+  return {name:g('f-name').trim(),method:g('f-method').trim(),libTopic:g('f-topic').trim(),libPeople:g('f-people').trim()};
+}
+var libTimer=null;
+function refreshSheetLib(){clearTimeout(libTimer);libTimer=setTimeout(function(){var el=document.getElementById('libres');if(el)el.innerHTML=libBlock(draftFromSheet(),8)},250)}
+function libSheet(e){
+  openModal('<h2>'+esc(e.name)+'</h2><div class="method">'+esc(e.method)+'</div><div class="eyebrow" style="margin-top:12px">From your library</div>'+libBlock(e,50)+
+    '<div class="row"><button class="primary grow" data-act="close">Done</button></div>');
 }
 function saveEdit(id){
   var g=function(x){return document.getElementById(x).value};
   var name=g('f-name').trim();
   if(!name){document.getElementById('f-name').focus();toast('Give it a name');return}
-  var data={name:name,method:g('f-method').trim(),focus:g('f-focus').trim(),notes:g('f-notes').trim(),minutes:parseFloat(g('f-min'))||0,status:g('f-status')};
+  var data={name:name,method:g('f-method').trim(),focus:g('f-focus').trim(),notes:g('f-notes').trim(),minutes:parseFloat(g('f-min'))||0,status:g('f-status'),libTopic:g('f-topic').trim(),libPeople:g('f-people').trim()};
   if(!id){
     var e={id:uid(),last:null,count:0};for(var k in data)e[k]=data[k];
     S.effects.push(e);if(e.status==='rotation')S.rotation.push(e.id);
@@ -341,6 +512,8 @@ var ACT={
   },
   skip:function(){if(picked())S.pick=null;else{var n=S.rotation.length;if(n)S.next=(S.next+1)%n}save();render()},
   pickopen:pickSheet,
+  libopen:function(b){var e=byId(b.getAttribute('data-id'));if(e)libSheet(e)},
+  librefresh:function(){toast('Refreshing library...');loadLib(true)},
   pick:function(b){S.pick={date:dayKey(),id:b.getAttribute('data-id')};save();closeModal();render()},
   up:function(b){var i=S.rotation.indexOf(b.getAttribute('data-id'));shift(i,-1)},
   down:function(b){var i=S.rotation.indexOf(b.getAttribute('data-id'));shift(i,1)},
@@ -388,7 +561,7 @@ var ACT={
     var o;try{o=JSON.parse(raw)}catch(e){toast('That isn\'t a valid backup');return}
     if(!valid(o)){toast('That isn\'t a valid backup');return}
     if(!window.confirm('Replace everything here with this backup?'))return;
-    S=o;normalize();save();ui={tab:'tonight',seg:'rotation',setId:null};render();toast('Restored');
+    S=o;migrate();normalize();save();ui={tab:'tonight',seg:'rotation',setId:null};render();toast('Restored');
   },
   reset:function(){if(!window.confirm('Reset everything to the original lists? Your log and sets will be cleared.'))return;S=seed();save();ui={tab:'tonight',seg:'rotation',setId:null};render();toast('Reset')}
 };
@@ -405,9 +578,11 @@ document.addEventListener('click',function(ev){
 });
 document.addEventListener('input',function(ev){
   if(ev.target.getAttribute('data-input')==='setnotes'){var st=setById(ui.setId);if(st){st.notes=ev.target.value;save()}}
+  var id=ev.target.id;if(id==='f-name'||id==='f-method'||id==='f-topic'||id==='f-people')refreshSheetLib();
 });
 document.addEventListener('visibilitychange',function(){if(!document.hidden)render()});
 render();
+loadLib(false);
 window.__app={get S(){return S},get ui(){return ui}};
 })();
 </script>
