@@ -580,8 +580,8 @@ document.addEventListener('input',function(ev){
   var id=ev.target.id;if(id==='f-name'||id==='f-method'||id==='f-topic'||id==='f-people')refreshSheetLib();
 });
 document.addEventListener('visibilitychange',function(){if(!document.hidden)render()});
-render();
 loadLib(false);
+render();
 window.__app={get S(){return S},get ui(){return ui}};
 })();
 </script>
