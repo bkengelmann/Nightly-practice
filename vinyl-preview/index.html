@@ -18,6 +18,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Shrikhand&family=Karla:wght@400;600;800&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
 <style>
 :root{
+  color-scheme:light;
   --paper:#f1e3c6; --paper2:#e8d5b0; --card:#fbf3e2; --line:#d9c29a;
   --ink:#2a1a10; --ink2:#6e523c; --ink3:#9a7d63;
   --rust:#b8461b; --rust-d:#8f3311; --mustard:#e2a42e; --mustard-d:#b87f12;
@@ -217,6 +218,10 @@ details summary{cursor:pointer;font-weight:800;color:var(--teal-d);margin-top:10
 .torch{border:2px solid #4a3a2e;background:transparent;color:#fbf3e2;border-radius:999px;padding:6px 12px;font-weight:700}
 .torch[aria-pressed=true]{background:var(--mustard);color:var(--ink);border-color:var(--mustard)}
 
+.ask{position:fixed;inset:0;z-index:85;background:rgba(42,26,16,.55);display:none;align-items:center;justify-content:center;padding:20px}
+.ask.on{display:flex}
+.ask-box{background:var(--card);border:3px solid var(--ink);border-radius:16px;padding:18px;max-width:380px;width:100%;box-shadow:6px 6px 0 var(--rust)}
+.ask-box p{margin:0 0 6px;font-size:17px;font-weight:600}
 .toast{position:fixed;left:50%;bottom:calc(var(--tabh) + env(safe-area-inset-bottom) + 18px);transform:translate(-50%,20px);opacity:0;
   background:var(--ink);color:#fbf3e2;padding:10px 16px;border-radius:999px;z-index:90;transition:.2s;pointer-events:none;max-width:90vw;text-align:center;font-weight:600}
 .toast.on{opacity:1;transform:translate(-50%,0)}
@@ -351,6 +356,8 @@ details summary{cursor:pointer;font-weight:800;color:var(--teal-d);margin-top:10
   </div>
 </div>
 
+<div class="ask" id="ask" role="alertdialog" aria-modal="true" aria-labelledby="askText"><div class="ask-box"><p id="askText"></p>
+  <div class="btns"><button class="btn plain" id="askNo" type="button">Cancel</button><button class="btn rust" id="askYes" type="button">OK</button></div></div></div>
 <div class="toast" id="toast" role="status"></div>
 
 <script>
@@ -419,6 +426,17 @@ function save(){
 /* ---------- toast ---------- */
 var toastT;
 function toast(msg){ var t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(function(){ t.classList.remove('on'); }, 2600); }
+
+/* ---------- in-page confirm (works in every browser, unlike confirm()) ---------- */
+function ask(msg, yes){
+  return new Promise(function(res){
+    var box = $('#ask'), y = $('#askYes'), n = $('#askNo');
+    $('#askText').textContent = msg; y.textContent = yes || 'OK'; box.classList.add('on');
+    function done(v){ box.classList.remove('on'); y.onclick = n.onclick = null; res(v); }
+    y.onclick = function(){ done(true); }; n.onclick = function(){ done(false); };
+    setTimeout(function(){ try { y.focus(); } catch (e) {} }, 30);
+  });
+}
 
 /* ---------- covers ---------- */
 function coverHTML(it, big){
@@ -696,8 +714,11 @@ function submitItem(f){
   data.barcode = digits(data.barcode);
   if (w) data.target = parseMoney(data.target); else data.paid = parseMoney(data.paid);
   var list = w ? S.wants : S.records, cur = id ? (w ? findWant(id) : findRec(id)) : null;
-  if (!cur && !w && data.barcode && byBarcode(S.records, data.barcode).length && !confirm('A record with this barcode is already in your crate. Add another copy?')) return;
   if (!cur && w && data.barcode && byBarcode(S.wants, data.barcode).length) { toast('That one\u2019s already on your want list.'); return; }
+  if (!cur && !w && data.barcode && byBarcode(S.records, data.barcode).length && !f.dataset.dupOk) {
+    ask('A record with this barcode is already in your crate. Add another copy?', 'Add copy').then(function(ok){ if (ok) { f.dataset.dupOk = '1'; submitItem(f); } });
+    return;
+  }
   if (cur) { Object.assign(cur, data, {id: cur.id, added: cur.added, updated: nowISO()}); }
   else { data.id = uid(); data.added = nowISO(); list.push(clean(data, w ? WANT_F : REC_F)); }
   var from = f.dataset.from;
@@ -756,7 +777,7 @@ function digHTML(s){
   if (top && !s.owned.length && !s.wanted.length) {
     h += '<div class="rcard"><div class="head">' + coverHTML(top, true) + '<span class="it"><b>' + esc(top.artist) + '</b><span class="t">' + esc(top.title) + '</span><small>' + esc(candLine(top)) + '</small></span></div>' +
       (s.cands.length > 1 ? '<p class="small muted">' + s.cands.length + ' releases share this barcode. You\u2019ll pick the pressing when you add it.</p>' : '') + '</div>';
-  } else if (!top && !s.loading) {
+  } else if (!top && !s.loading && !s.owned.length) {
     h += '<p class="small">' + (s.err ? (s.err === 'busy' ? 'MusicBrainz is busy right now, so I couldn\u2019t look up the name. Check again in a minute.' : 'Couldn\u2019t look up the name (no signal?).') + ' The check above used only what\u2019s saved on this phone.' : 'MusicBrainz doesn\u2019t know barcode ' + esc(s.code) + ', so I can\u2019t check the name. The check above used the barcode only.') + '</p>';
   }
   if (!s.loading) {
@@ -904,9 +925,12 @@ function restoreText(text){
   S.records.forEach(function(r){ haveR[r.id] = 1; }); S.wants.forEach(function(w){ haveW[w.id] = 1; });
   var newR = inc.records.filter(function(r){ return !haveR[r.id]; }), newW = inc.wants.filter(function(w){ return !haveW[w.id]; });
   if (!newR.length && !newW.length) { toast('Everything in that backup is already here.'); return true; }
-  if (!confirm('Add ' + newR.length + ' record' + (newR.length === 1 ? '' : 's') + ' and ' + newW.length + ' want' + (newW.length === 1 ? '' : 's') + ' from this backup? Nothing already here changes.')) return false;
-  S.records = S.records.concat(newR); S.wants = S.wants.concat(newW); addR = newR.length; addW = newW.length;
-  save(); render(); toast('Restored ' + addR + ' records and ' + addW + ' wants.');
+  ask('Add ' + newR.length + ' record' + (newR.length === 1 ? '' : 's') + ' and ' + newW.length + ' want' + (newW.length === 1 ? '' : 's') + ' from this backup? Nothing already here changes.', 'Restore').then(function(ok){
+    if (!ok) return;
+    S.records = S.records.concat(newR); S.wants = S.wants.concat(newW); addR = newR.length; addW = newW.length;
+    save(); render(); toast('Restored ' + addR + ' records and ' + addW + ' wants.');
+    $('#pasteBox').value = '';
+  });
   return true;
 }
 
@@ -920,8 +944,8 @@ var ACT = {
   pickCand: function(b){ var c = lastCands[+b.dataset.i]; if (c) formSheet(b.dataset.target, Object.assign({}, c, {barcode: c.barcode || b.dataset.barcode || ''})); },
   editRec: function(b){ var r = findRec(b.dataset.id); if (r) formSheet('rec', r); },
   editWant: function(b){ var r = findWant(b.dataset.id); if (r) formSheet('want', r); },
-  delRec: function(b){ var r = findRec(b.dataset.id); if (!r || !confirm('Remove \u201c' + (r.title || 'this record') + '\u201d from your crate?')) return; S.records = S.records.filter(function(x){ return x.id !== r.id; }); save(); closeSheet(); render(); toast('Removed.'); if (tab === 'dig' && lastDig) runDig(lastDig, true); },
-  delWant: function(b){ var r = findWant(b.dataset.id); if (!r || !confirm('Remove \u201c' + (r.title || 'this record') + '\u201d from your want list?')) return; S.wants = S.wants.filter(function(x){ return x.id !== r.id; }); save(); closeSheet(); render(); toast('Removed.'); if (tab === 'dig' && lastDig) runDig(lastDig, true); },
+  delRec: function(b){ var r = findRec(b.dataset.id); if (!r) return; ask('Remove \u201c' + (r.title || 'this record') + '\u201d from your crate?', 'Remove').then(function(ok){ if (!ok) return; S.records = S.records.filter(function(x){ return x.id !== r.id; }); save(); closeSheet(); render(); toast('Removed.'); if (tab === 'dig' && lastDig) runDig(lastDig, true); }); },
+  delWant: function(b){ var r = findWant(b.dataset.id); if (!r) return; ask('Remove \u201c' + (r.title || 'this record') + '\u201d from your want list?', 'Remove').then(function(ok){ if (!ok) return; S.wants = S.wants.filter(function(x){ return x.id !== r.id; }); save(); closeSheet(); render(); toast('Removed.'); if (tab === 'dig' && lastDig) runDig(lastDig, true); }); },
   gotIt: function(b){
     var wnt = findWant(b.dataset.id); if (!wnt) return;
     var pre = Object.assign({}, wnt); delete pre.id; delete pre.added; delete pre.target;
@@ -955,7 +979,7 @@ var ACT = {
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(ok, function(){ $('#pasteBox').value = t; $('#pasteBox').select(); toast('Select all and copy the text in the box.'); });
     else { $('#pasteBox').value = t; $('#pasteBox').select(); toast('Select all and copy the text in the box.'); }
   },
-  restorePaste: function(){ var t = $('#pasteBox').value.trim(); if (!t) { toast('Paste the backup text first.'); return; } if (restoreText(t)) $('#pasteBox').value = ''; }
+  restorePaste: function(){ var t = $('#pasteBox').value.trim(); if (!t) { toast('Paste the backup text first.'); return; } restoreText(t); }
 };
 document.addEventListener('click', function(e){
   var t = e.target.closest('[data-tab]'); if (t) { setTab(t.dataset.tab); return; }
@@ -985,7 +1009,7 @@ $('#restoreFile').addEventListener('change', function(){
   var f = this.files && this.files[0]; if (!f) return; var input = this;
   var r = new FileReader(); r.onload = function(){ restoreText(String(r.result)); input.value = ''; }; r.readAsText(f);
 });
-document.addEventListener('keydown', function(e){ if (e.key === 'Escape') { if (Scan.open) closeScanner(); else if (sheetOpen) closeSheet(); } });
+document.addEventListener('keydown', function(e){ if (e.key === 'Escape') { if ($('#ask').classList.contains('on')) $('#askNo').click(); else if (Scan.open) closeScanner(); else if (sheetOpen) closeSheet(); } });
 document.addEventListener('visibilitychange', function(){ if (document.hidden && Scan.open) closeScanner(); });
 
 try { var so = localStorage.getItem(KEY + '-sort'); if (so) $('#crateSort').value = so; } catch (e) {}
