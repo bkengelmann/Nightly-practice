@@ -203,9 +203,8 @@ function lscore(it,groups,phrase){
   var total=0;
   for(var i=0;i<groups.length;i++){
     var re=groups[i].re,b=0;
-    if(re.test(it.P))b=5;else if(re.test(it.T))b=4;else if(re.test(it.C))b=4;else if(re.test(it.I))b=2;else if(re.test(it.N))b=1;
+    if(re.test(it.T))b=re.test(it.P)?7:6;else if(re.test(it.P))b=5;else if(re.test(it.C))b=4;else if(re.test(it.I))b=2;else if(re.test(it.N))b=1;
     if(!b)return 0;
-    if(b===5&&re.test(it.T))b=6;
     total+=b;
   }
   if(phrase&&groups.length>1){if(it.T.indexOf(phrase)>=0)total+=3;if(it.P.indexOf(phrase)>=0)total+=3}
