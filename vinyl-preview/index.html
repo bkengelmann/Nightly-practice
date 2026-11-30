@@ -459,15 +459,19 @@ function validGTIN(code){
 /* ---------- MusicBrainz ---------- */
 var lastCall = 0;
 function wait(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }
-function mbQuery(q){
+function mbQuery(q, limit, retried){
   var gap = 1100 - (Date.now() - lastCall);
   return wait(gap > 0 ? gap : 0).then(function(){
     lastCall = Date.now();
     var ctl = window.AbortController ? new AbortController() : null;
-    var to = setTimeout(function(){ if (ctl) ctl.abort(); }, 12000);
-    return fetch(MB + '?query=' + encodeURIComponent(q) + '&fmt=json&limit=20', {headers:{Accept:'application/json'}, signal: ctl ? ctl.signal : undefined})
+    var to = setTimeout(function(){ if (ctl) ctl.abort(); }, 15000);
+    return fetch(MB + '?query=' + encodeURIComponent(q) + '&fmt=json&limit=' + (limit || 25), {headers:{Accept:'application/json'}, signal: ctl ? ctl.signal : undefined})
       .then(function(r){ clearTimeout(to); if (r.status === 503) throw new Error('busy'); if (!r.ok) throw new Error('http ' + r.status); return r.json(); })
       .then(function(j){ return (j.releases || []).map(fromMB).sort(function(a, b){ return (b.vinyl - a.vinyl) || (b.score - a.score); }); });
+  }).catch(function(e){
+    // MusicBrainz answers "busy" when asked too fast; wait and try once more
+    if (e && e.message === 'busy' && !retried) return wait(2000).then(function(){ return mbQuery(q, limit, true); });
+    throw e;
   });
 }
 function fromMB(r){
@@ -620,7 +624,7 @@ function lookupAndPick(target, query, opts){
   var out = opts.out;
   var loading = '<p><span class="spinner"></span> Looking it up…</p>';
   if (out) out.innerHTML = loading; else openSheet(head('Looking it up') + '<div id="pickOut">' + loading + '</div>');
-  return mbQuery(query).then(function(c){
+  return mbQuery(query, opts.limit).then(function(c){
     if (opts.barcode && c.length === 1) { formSheet(target, Object.assign({}, c[0], {barcode: c[0].barcode || opts.barcode})); return; }
     pickSheet(target, c, opts);
   }).catch(function(){
@@ -633,12 +637,16 @@ var lastCands = [];
 function pickSheet(target, cands, opts){
   lastCands = cands;
   var t = opts.barcode ? (cands.length ? 'Which pressing?' : 'Not found') : (cands.length ? 'Pick a match' : 'No matches');
+  var row = function(c, i){
+    return '<li><button class="item" data-act="pickCand" data-i="' + i + '" data-target="' + target + '"' + (opts.barcode ? ' data-barcode="' + esc(opts.barcode) + '"' : '') + '>' + coverHTML(c) +
+      '<span class="it"><b>' + esc(c.artist) + '</b><span class="t">' + esc(c.title) + '</span><small>' + esc(candLine(c)) + '</small></span></button></li>';
+  };
+  var nv = 0; cands.forEach(function(c){ if (c.vinyl) nv++; });
+  var hideRest = !opts.barcode && nv > 0 && nv < cands.length;
   var html = cands.length ?
-    '<p class="small muted">' + (opts.barcode ? cands.length + ' releases share barcode ' + esc(opts.barcode) + '.' : 'Vinyl releases are listed first.') + ' Check the label and catalog number on your copy.</p><ul class="list">' +
-    cands.map(function(c, i){
-      return '<li><button class="item" data-act="pickCand" data-i="' + i + '" data-target="' + target + '"' + (opts.barcode ? ' data-barcode="' + esc(opts.barcode) + '"' : '') + '>' + coverHTML(c) +
-        '<span class="it"><b>' + esc(c.artist) + '</b><span class="t">' + esc(c.title) + '</span><small>' + esc(candLine(c)) + '</small></span></button></li>';
-    }).join('') + '</ul>'
+    '<p class="small muted">' + (opts.barcode ? cands.length + ' releases share barcode ' + esc(opts.barcode) + '.' : (hideRest ? nv + ' vinyl release' + (nv === 1 ? '' : 's') + ' found.' : cands.length + ' found.')) + ' Check the label and catalog number on your copy.</p><ul class="list">' +
+    cands.map(function(c, i){ return (!hideRest || c.vinyl) ? row(c, i) : ''; }).join('') + '</ul>' +
+    (hideRest ? '<details><summary>Show ' + (cands.length - nv) + ' CD and other releases</summary><ul class="list" style="margin-top:8px">' + cands.map(function(c, i){ return c.vinyl ? '' : row(c, i); }).join('') + '</ul></details>' : '')
     : '<p>' + (opts.barcode ? 'MusicBrainz doesn\u2019t know barcode <b>' + esc(opts.barcode) + '</b> yet. Search by name instead, or enter it by hand.' : 'Nothing matched. Try fewer words, or enter it by hand.') + '</p>';
   html += '<div class="btns">' + (opts.barcode ? '<button class="btn" data-act="addFind" data-target="' + target + '">Search by name</button>' : '') +
     '<button class="btn plain" data-act="addHand" data-target="' + target + '"' + (opts.barcode ? ' data-barcode="' + esc(opts.barcode) + '"' : '') + '>Enter by hand</button></div>';
@@ -953,7 +961,7 @@ document.addEventListener('click', function(e){
 function submitFind(f){
   var a = f.elements.artist.value.trim(), t = f.elements.title.value.trim();
   if (!a && !t) { toast('Type an artist or a title.'); return; }
-  lookupAndPick(f.dataset.target, nameQuery(a, t), {out: $('#findOut')});
+  lookupAndPick(f.dataset.target, nameQuery(a, t), {out: $('#findOut'), limit: 60});
 }
 document.addEventListener('submit', function(e){
   var f = e.target; e.preventDefault();
