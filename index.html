@@ -2,7 +2,7 @@
 <html lang="en" data-theme="playbill">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#e9dcbd">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -14,6 +14,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Oswald:wght@500;600&display=swap">
 <style>
+html,body{touch-action:manipulation;-webkit-text-size-adjust:100%}
 :root{--bg:#0e0d0f;--bg-img:none;--panel:#18161a;--panel2:#221f25;--line:#2f2b33;--text:#ece6dc;--muted:#9a9189;--accent:#c9a45c;--ok:#86b27f;
 --page-text:var(--text);--page-muted:var(--muted);--primary-bg:var(--accent);--primary-text:#16120b;--primary-line:var(--accent);
 --danger:#e7a3a7;--danger-line:#5a2a2e;--hero-bg:linear-gradient(180deg,#1e1a14,#151316);--hero-line:#4a3c22;--now-line:#5a4826;
@@ -632,5 +633,6 @@ render();
 window.__app={get S(){return S},get ui(){return ui}};
 })();
 </script>
+<script>if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(function(){});</script>
 </body>
 </html>
